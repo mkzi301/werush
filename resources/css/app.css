@@ -1,9 +1,301 @@
-@import 'tailwindcss';
+/* Tailwind v4 — styles injected automatically by @tailwindcss/vite plugin */
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+/* ============================================================
+   WeRush — Luxury Black & Gold Design System
+   ============================================================ */
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    /* --- Colour Palette --- */
+    --color-gold-50:  #fdfbf0;
+    --color-gold-100: #faf5d6;
+    --color-gold-200: #f4e9a8;
+    --color-gold-300: #edd67a;
+    --color-gold-400: #e5c055;
+    --color-gold-500: #d4a017;
+    --color-gold-600: #b8880e;
+    --color-gold-700: #956d0b;
+    --color-gold-800: #73540b;
+    --color-gold-900: #59420e;
+
+    --color-obsidian-50:  #f5f5f5;
+    --color-obsidian-100: #e8e8e8;
+    --color-obsidian-200: #c8c8c8;
+    --color-obsidian-300: #a0a0a0;
+    --color-obsidian-400: #727272;
+    --color-obsidian-500: #545454;
+    --color-obsidian-600: #3a3a3a;
+    --color-obsidian-700: #242424;
+    --color-obsidian-800: #151515;
+    --color-obsidian-900: #0a0a0a;
+    --color-obsidian-950: #050505;
+
+    --color-cream:        #f9f5ee;
+    --color-parchment:    #f0e8d6;
+
+    /* --- Typography --- */
+    --font-sans:  "Cormorant Garamond", Georgia, serif;
+    --font-body:  "Montserrat", system-ui, sans-serif;
+    --font-mono:  ui-monospace, monospace;
+
+    /* --- Spacing / Radius --- */
+    --radius-luxury: 2px;
+    --radius-card:   4px;
+
+    /* --- Shadows --- */
+    --shadow-luxury: 0 4px 24px 0 rgba(0, 0, 0, 0.35);
+    --shadow-gold:   0 2px 12px 0 rgba(212, 160, 23, 0.25);
+}
+
+/* ============================================================
+   Base Styles
+   ============================================================ */
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+}
+
+body {
+    font-family: var(--font-body);
+    background-color: var(--color-obsidian-950);
+    color: var(--color-obsidian-100);
+    line-height: 1.6;
+}
+
+/* ============================================================
+   Typography Utilities
+   ============================================================ */
+
+.font-display {
+    font-family: var(--font-sans);
+}
+
+.text-gold {
+    color: var(--color-gold-500);
+}
+
+.text-gold-light {
+    color: var(--color-gold-300);
+}
+
+/* ============================================================
+   Gold Gradient Utilities
+   ============================================================ */
+
+.bg-gold-gradient {
+    background: linear-gradient(
+        135deg,
+        var(--color-gold-600) 0%,
+        var(--color-gold-400) 40%,
+        var(--color-gold-600) 100%
+    );
+}
+
+.text-gold-gradient {
+    background: linear-gradient(
+        135deg,
+        var(--color-gold-600) 0%,
+        var(--color-gold-300) 50%,
+        var(--color-gold-600) 100%
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.border-gold {
+    border-color: var(--color-gold-500);
+}
+
+/* ============================================================
+   Button Components
+   ============================================================ */
+
+.btn-gold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 2rem;
+    background: linear-gradient(
+        135deg,
+        var(--color-gold-600) 0%,
+        var(--color-gold-400) 50%,
+        var(--color-gold-600) 100%
+    );
+    background-size: 200% auto;
+    color: var(--color-obsidian-950);
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    border: none;
+    cursor: pointer;
+    transition: background-position 0.4s ease, transform 0.2s ease, box-shadow 0.3s ease;
+    border-radius: var(--radius-luxury);
+    text-decoration: none;
+}
+
+.btn-gold:hover {
+    background-position: right center;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-gold);
+}
+
+.btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 2rem;
+    background: transparent;
+    color: var(--color-gold-400);
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    border: 1px solid var(--color-gold-600);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-radius: var(--radius-luxury);
+    text-decoration: none;
+}
+
+.btn-ghost:hover {
+    background: rgba(212, 160, 23, 0.08);
+    border-color: var(--color-gold-400);
+    color: var(--color-gold-300);
+}
+
+/* ============================================================
+   Card Components
+   ============================================================ */
+
+.card-luxury {
+    background: var(--color-obsidian-800);
+    border: 1px solid rgba(212, 160, 23, 0.15);
+    border-radius: var(--radius-card);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card-luxury:hover {
+    border-color: rgba(212, 160, 23, 0.4);
+    box-shadow: var(--shadow-luxury);
+}
+
+/* ============================================================
+   Form Components
+   ============================================================ */
+
+.input-luxury {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background: var(--color-obsidian-800);
+    border: 1px solid rgba(212, 160, 23, 0.2);
+    border-radius: var(--radius-luxury);
+    color: var(--color-obsidian-100);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    outline: none;
+}
+
+.input-luxury::placeholder {
+    color: var(--color-obsidian-400);
+}
+
+.input-luxury:focus {
+    border-color: var(--color-gold-500);
+    box-shadow: 0 0 0 2px rgba(212, 160, 23, 0.15);
+}
+
+/* ============================================================
+   Divider Components
+   ============================================================ */
+
+.divider-gold {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--color-gold-500),
+        transparent
+    );
+    margin: 0 auto;
+}
+
+/* ============================================================
+   Scrollbar Styling
+   ============================================================ */
+
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--color-obsidian-900);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--color-gold-700);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--color-gold-500);
+}
+
+/* ============================================================
+   Animations
+   ============================================================ */
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes shimmer {
+    0%   { background-position: -200% center; }
+    100% { background-position: 200% center; }
+}
+
+.animate-fade-in-up {
+    animation: fadeInUp 0.6s ease forwards;
+}
+
+/* ============================================================
+   Utility — Luxury Separator
+   ============================================================ */
+
+.luxury-separator {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--color-gold-600);
+}
+
+.luxury-separator::before,
+.luxury-separator::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(212, 160, 23, 0.4),
+        transparent
+    );
 }
