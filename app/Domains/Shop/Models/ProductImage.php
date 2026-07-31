@@ -47,4 +47,50 @@ class ProductImage extends Model
     {
         return $query->orderBy('sort_order');
     }
+
+    // -------------------------------------------------------------------------
+    // Accessors
+    // -------------------------------------------------------------------------
+
+    public function getThumbnailUrlAttribute(): string
+    {
+        $filenameWebp = pathinfo($this->path, PATHINFO_FILENAME) . '.webp';
+        $webpPath = 'products/thumbs/' . $filenameWebp;
+        if (\Illuminate\Support\Facades\Storage::disk('public')->exists($webpPath)) {
+            return asset('storage/' . $webpPath);
+        }
+
+        $thumbPath = 'products/thumbs/' . basename($this->path);
+        return \Illuminate\Support\Facades\Storage::disk('public')->exists($thumbPath)
+            ? asset('storage/' . $thumbPath)
+            : asset('storage/' . $this->path);
+    }
+
+    public function getMediumUrlAttribute(): string
+    {
+        $filenameWebp = pathinfo($this->path, PATHINFO_FILENAME) . '.webp';
+        $webpPath = 'products/medium/' . $filenameWebp;
+        if (\Illuminate\Support\Facades\Storage::disk('public')->exists($webpPath)) {
+            return asset('storage/' . $webpPath);
+        }
+
+        $mediumPath = 'products/medium/' . basename($this->path);
+        return \Illuminate\Support\Facades\Storage::disk('public')->exists($mediumPath)
+            ? asset('storage/' . $mediumPath)
+            : asset('storage/' . $this->path);
+    }
+
+    public function getLargeUrlAttribute(): string
+    {
+        $filenameWebp = pathinfo($this->path, PATHINFO_FILENAME) . '.webp';
+        $webpPath = 'products/large/' . $filenameWebp;
+        if (\Illuminate\Support\Facades\Storage::disk('public')->exists($webpPath)) {
+            return asset('storage/' . $webpPath);
+        }
+
+        $largePath = 'products/large/' . basename($this->path);
+        return \Illuminate\Support\Facades\Storage::disk('public')->exists($largePath)
+            ? asset('storage/' . $largePath)
+            : asset('storage/' . $this->path);
+    }
 }

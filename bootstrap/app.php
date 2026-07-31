@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'admin'       => AdminMiddleware::class,
+            'customer'    => \App\Http\Middleware\CustomerMiddleware::class,
             'user.active' => EnsureUserIsActive::class,
         ]);
     })

@@ -21,6 +21,11 @@ class RepositoryServiceProvider extends ServiceProvider
         ProductRepositoryInterface::class  => ProductRepository::class,
         CategoryRepositoryInterface::class => CategoryRepository::class,
         BrandRepositoryInterface::class    => BrandRepository::class,
+        \App\Domains\User\Repositories\Contracts\UserRepositoryInterface::class => \App\Domains\User\Repositories\UserRepository::class,
+        \App\Domains\Shop\Repositories\Contracts\CartRepositoryInterface::class => \App\Domains\Shop\Repositories\CartRepository::class,
+        \App\Domains\Orders\Repositories\Contracts\OrderRepositoryInterface::class => \App\Domains\Orders\Repositories\OrderRepository::class,
+        \App\Domains\Inventory\Repositories\Contracts\InventoryRepositoryInterface::class => \App\Domains\Inventory\Repositories\InventoryRepository::class,
+        \App\Domains\Reviews\Repositories\Contracts\ReviewRepositoryInterface::class => \App\Domains\Reviews\Repositories\ReviewRepository::class,
     ];
 
     public function register(): void

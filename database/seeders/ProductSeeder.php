@@ -416,15 +416,23 @@ class ProductSeeder extends Seeder
             $variants = $data['variants'];
             unset($data['category'], $data['brand'], $data['variants']);
 
+            $genderOptions = ['men', 'women', 'unisex'];
+            $longevityOptions = ['4 hours', '8 hours', '12+ hours'];
+
             $product = Product::firstOrCreate(
                 ['sku' => $data['sku']],
                 array_merge($data, [
-                    'category_id' => $category->id,
-                    'brand_id'    => $brand->id,
-                    'slug'        => Str::slug($data['name']),
-                    'meta_title'  => $data['name'] . ' | WeRush',
-                    'meta_description' => $data['short_description'],
-                    'is_active'   => true,
+                    'category_id'     => $category->id,
+                    'brand_id'        => $brand->id,
+                    'slug'            => Str::slug($data['name']),
+                    'meta_title'      => $data['name'] . ' | WeRush',
+                    'meta_description'=> $data['short_description'],
+                    'is_active'       => true,
+                    'gender'          => $genderOptions[array_rand($genderOptions)],
+                    'longevity'       => $longevityOptions[array_rand($longevityOptions)],
+                    'fragrance_notes' => 'Top: Citrus, Bergamot. Heart: Jasmine, Lavender. Base: Oud, Patchouli, Sandalwood.',
+                    'ingredients'     => 'Alcohol Denat., Water (Aqua), Fragrance (Parfum), Linalool, Limonene, Coumarin, Citral.',
+                    'rating'          => number_format(4.0 + (rand(5, 10) / 10.0), 1),
                 ])
             );
 

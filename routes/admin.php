@@ -24,14 +24,61 @@ Route::prefix('admin')
         Route::get('/', [DashboardController::class, 'index'])
             ->name('dashboard');
 
-        // Placeholder routes for Phase 1 navigation links
-        // These will be implemented in Phase 2 (Admin CRUD)
-        Route::get('/products', fn () => redirect()->route('admin.dashboard'))
+        // Inventory Management (Admin)
+        Route::get('/inventory', [\App\Http\Controllers\Admin\InventoryController::class, 'index'])
+            ->name('inventory.index');
+        Route::get('/inventory/adjust', [\App\Http\Controllers\Admin\InventoryController::class, 'adjustForm'])
+            ->name('inventory.adjust');
+        Route::post('/inventory/adjust', [\App\Http\Controllers\Admin\InventoryController::class, 'storeAdjustment'])
+            ->name('inventory.store_adjustment');
+        Route::get('/inventory/movements', [\App\Http\Controllers\Admin\InventoryController::class, 'movements'])
+            ->name('inventory.movements');
+        Route::get('/inventory/reservations', [\App\Http\Controllers\Admin\InventoryController::class, 'reservations'])
+            ->name('inventory.reservations');
+
+        // Review Moderation (Admin)
+        Route::get('/reviews', [\App\Http\Controllers\Admin\ReviewModerationController::class, 'index'])
+            ->name('reviews.index');
+        Route::post('/reviews/{review}/approve', [\App\Http\Controllers\Admin\ReviewModerationController::class, 'approve'])
+            ->name('reviews.approve');
+        Route::post('/reviews/{review}/reject', [\App\Http\Controllers\Admin\ReviewModerationController::class, 'reject'])
+            ->name('reviews.reject');
+        Route::post('/reviews/bulk', [\App\Http\Controllers\Admin\ReviewModerationController::class, 'bulkModerate'])
+            ->name('reviews.bulk');
+
+        // Product Management (Admin)
+        Route::get('/products', [\App\Http\Controllers\Admin\ProductController::class, 'index'])
             ->name('products.index');
-        Route::get('/products/create', fn () => redirect()->route('admin.dashboard'))
+        Route::get('/products/create', [\App\Http\Controllers\Admin\ProductController::class, 'create'])
             ->name('products.create');
-        Route::get('/products/{id}/edit', fn () => redirect()->route('admin.dashboard'))
+        Route::post('/products', [\App\Http\Controllers\Admin\ProductController::class, 'store'])
+            ->name('products.store');
+        Route::get('/products/{product}/edit', [\App\Http\Controllers\Admin\ProductController::class, 'edit'])
             ->name('products.edit');
+        Route::put('/products/{product}', [\App\Http\Controllers\Admin\ProductController::class, 'update'])
+            ->name('products.update');
+        Route::delete('/products/{product}', [\App\Http\Controllers\Admin\ProductController::class, 'destroy'])
+            ->name('products.destroy');
+        Route::post('/products/{product}/restore', [\App\Http\Controllers\Admin\ProductController::class, 'restore'])
+            ->name('products.restore');
+        Route::delete('/products/{product}/force-delete', [\App\Http\Controllers\Admin\ProductController::class, 'forceDelete'])
+            ->name('products.force_delete');
+        Route::post('/products/bulk-action', [\App\Http\Controllers\Admin\ProductController::class, 'bulkAction'])
+            ->name('products.bulk_action');
+        Route::post('/products/{product}/stock-adjust', [\App\Http\Controllers\Admin\ProductController::class, 'quickAdjustStock'])
+            ->name('products.stock_adjust');
+        Route::get('/products/{product}/preview', [\App\Http\Controllers\Admin\ProductController::class, 'preview'])
+            ->name('products.preview');
+
+        // Product Image Management (Admin)
+        Route::post('/products/{product}/images', [\App\Http\Controllers\Admin\ProductImageController::class, 'store'])
+            ->name('products.images.store');
+        Route::post('/products/{product}/images/{image}/primary', [\App\Http\Controllers\Admin\ProductImageController::class, 'setPrimary'])
+            ->name('products.images.primary');
+        Route::post('/products/{product}/images/reorder', [\App\Http\Controllers\Admin\ProductImageController::class, 'reorder'])
+            ->name('products.images.reorder');
+        Route::delete('/products/images/{image}', [\App\Http\Controllers\Admin\ProductImageController::class, 'destroy'])
+            ->name('products.images.destroy');
 
         Route::get('/categories', fn () => redirect()->route('admin.dashboard'))
             ->name('categories.index');
@@ -43,6 +90,11 @@ Route::prefix('admin')
         Route::get('/brands/create', fn () => redirect()->route('admin.dashboard'))
             ->name('brands.create');
 
-        Route::get('/orders', fn () => redirect()->route('admin.dashboard'))
+        // Customer Orders (Admin)
+        Route::get('/orders', [\App\Http\Controllers\Admin\OrderController::class, 'index'])
             ->name('orders.index');
+        Route::get('/orders/{id}', [\App\Http\Controllers\Admin\OrderController::class, 'show'])
+            ->name('orders.show');
+        Route::post('/orders/{id}/status', [\App\Http\Controllers\Admin\OrderController::class, 'updateStatus'])
+            ->name('orders.update_status');
     });

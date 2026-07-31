@@ -59,10 +59,17 @@ Route::middleware('auth')->group(function () {
 
     // Dashboard
     Route::get('dashboard', function () {
-        if (request()->user()->isAdmin()) {
+        $user = request()->user();
+        if ($user->isAdmin()) {
             return redirect()->route('admin.dashboard');
         }
-        return view('dashboard');
+
+        $orders = $user->orders()->with(['items.product.brand', 'items.product.images'])->orderByDesc('created_at')->get();
+        $wishlistItems = $user->wishlists()->with('product.brand', 'product.images')->get();
+        $cartItems = $user->cartItems()->with('variant.product.brand', 'variant.product.images')->get();
+        $addresses = $user->addresses;
+
+        return view('dashboard', compact('orders', 'wishlistItems', 'cartItems', 'addresses'));
     })->middleware(['verified', 'user.active'])->name('dashboard');
 
     // Profile Management

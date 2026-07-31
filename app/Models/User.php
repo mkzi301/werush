@@ -8,6 +8,7 @@ use App\Domains\Orders\Models\Order;
 use App\Domains\User\Models\Address;
 use App\Domains\User\Models\Wishlist;
 use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -26,6 +27,8 @@ class User extends Authenticatable implements MustVerifyEmail
         'role',
         'phone',
         'is_active',
+        'status',
+        'email_verified_at',
     ];
 
     protected $hidden = [
@@ -40,6 +43,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'password'          => 'hashed',
             'role'              => UserRole::class,
             'is_active'         => 'boolean',
+            'status'            => UserStatus::class,
         ];
     }
 
@@ -60,6 +64,26 @@ class User extends Authenticatable implements MustVerifyEmail
     public function wishlists(): HasMany
     {
         return $this->hasMany(Wishlist::class);
+    }
+
+    public function cartItems(): HasMany
+    {
+        return $this->hasMany(\App\Domains\Shop\Models\CartItem::class);
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(\App\Domains\Reviews\Models\Review::class);
+    }
+
+    public function reviewVotes(): HasMany
+    {
+        return $this->hasMany(\App\Domains\Reviews\Models\ReviewVote::class);
+    }
+
+    public function reviewReports(): HasMany
+    {
+        return $this->hasMany(\App\Domains\Reviews\Models\ReviewReport::class);
     }
 
     // -------------------------------------------------------------------------
@@ -93,6 +117,26 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isCustomer(): bool
     {
         return $this->role === UserRole::Customer;
+    }
+
+    public function isActiveStatus(): bool
+    {
+        return $this->status === UserStatus::Active;
+    }
+
+    public function isSuspended(): bool
+    {
+        return $this->status === UserStatus::Suspended;
+    }
+
+    public function isInactive(): bool
+    {
+        return $this->status === UserStatus::Inactive;
+    }
+
+    public function isDeletedStatus(): bool
+    {
+        return $this->status === UserStatus::Deleted;
     }
 
     public function defaultAddress(): ?Address

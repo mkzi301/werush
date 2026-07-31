@@ -15,23 +15,74 @@ use Illuminate\Support\Facades\Route;
 */
 
 // Home
-Route::get('/', fn () => view('welcome'))->name('home');
+Route::get('/', [\App\Http\Controllers\Shop\HomeController::class, 'index'])->name('home');
 
-// Product listing / detail (Phase 2)
-Route::get('/products', fn () => redirect('/'))
+// Product listing / detail
+Route::get('/shop', [\App\Http\Controllers\Shop\ShopController::class, 'index'])
     ->name('shop.products.index');
 
-Route::get('/products/{slug}', fn () => redirect('/'))
+Route::get('/product/{slug}', [\App\Http\Controllers\Shop\ProductController::class, 'show'])
     ->name('shop.products.show');
 
-// Auth-required shop routes (Phase 3+)
-Route::middleware(['auth', 'verified', 'user.active'])->group(function (): void {
-    Route::get('/wishlist', fn () => redirect('/'))
+Route::get('/products/{product}/reviews', [\App\Http\Controllers\Shop\ReviewController::class, 'index'])
+    ->name('shop.reviews.index');
+
+// Cart (accessible to guests and customers)
+Route::get('/cart', [\App\Http\Controllers\Shop\CartController::class, 'index'])
+    ->name('shop.cart.index');
+Route::post('/cart/add', [\App\Http\Controllers\Shop\CartController::class, 'store'])
+    ->name('shop.cart.store');
+Route::post('/cart/update/{id}', [\App\Http\Controllers\Shop\CartController::class, 'update'])
+    ->name('shop.cart.update');
+Route::post('/cart/remove/{id}', [\App\Http\Controllers\Shop\CartController::class, 'destroy'])
+    ->name('shop.cart.destroy');
+
+// Auth-required shop routes (verified active customers)
+Route::middleware(['auth', 'verified', 'customer', 'user.active'])->group(function (): void {
+    // Reviews Management
+    Route::post('/products/{product}/reviews', [\App\Http\Controllers\Shop\ReviewController::class, 'store'])
+        ->name('shop.reviews.store');
+    Route::put('/reviews/{review}', [\App\Http\Controllers\Shop\ReviewController::class, 'update'])
+        ->name('shop.reviews.update');
+    Route::delete('/reviews/{review}', [\App\Http\Controllers\Shop\ReviewController::class, 'destroy'])
+        ->name('shop.reviews.destroy');
+    Route::post('/reviews/{review}/vote', [\App\Http\Controllers\Shop\ReviewController::class, 'vote'])
+        ->name('shop.reviews.vote');
+    Route::post('/reviews/{review}/report', [\App\Http\Controllers\Shop\ReviewController::class, 'report'])
+        ->name('shop.reviews.report');
+    // Wishlist
+    Route::get('/wishlist', [\App\Http\Controllers\Shop\WishlistController::class, 'index'])
         ->name('shop.wishlist.index');
+    Route::post('/wishlist/add', [\App\Http\Controllers\Shop\WishlistController::class, 'store'])
+        ->name('shop.wishlist.store');
+    Route::post('/wishlist/remove/{id}', [\App\Http\Controllers\Shop\WishlistController::class, 'destroy'])
+        ->name('shop.wishlist.destroy');
 
-    Route::get('/orders', fn () => redirect('/'))
+    // Address
+    Route::post('/addresses', [\App\Http\Controllers\User\AddressController::class, 'store'])
+        ->name('shop.addresses.store');
+    Route::post('/addresses/{id}/delete', [\App\Http\Controllers\User\AddressController::class, 'destroy'])
+        ->name('shop.addresses.destroy');
+
+    // Checkout & Orders
+    Route::get('/checkout', [\App\Http\Controllers\Shop\OrderController::class, 'checkout'])
+        ->name('shop.checkout');
+    Route::post('/checkout/place', [\App\Http\Controllers\Shop\OrderController::class, 'placeOrder'])
+        ->name('shop.checkout.place');
+    Route::get('/orders', [\App\Http\Controllers\Shop\OrderController::class, 'index'])
         ->name('shop.orders.index');
+    Route::get('/orders/{id}', [\App\Http\Controllers\Shop\OrderController::class, 'show'])
+        ->name('shop.orders.show');
 
-    Route::get('/profile', fn () => redirect('/'))
+    // Profile Fallbacks
+    Route::get('/profile', fn () => redirect()->route('dashboard'))
         ->name('shop.profile.index');
+    Route::post('/profile/update', [\App\Http\Controllers\User\ProfileController::class, 'updateProfile'])
+        ->name('shop.profile.update');
+    Route::post('/profile/password', [\App\Http\Controllers\User\ProfileController::class, 'updatePassword'])
+        ->name('shop.profile.password');
+    Route::post('/profile/logout-others', [\App\Http\Controllers\User\ProfileController::class, 'logoutOtherDevices'])
+        ->name('shop.profile.logout_others');
+    Route::post('/profile/delete', [\App\Http\Controllers\User\ProfileController::class, 'deleteAccount'])
+        ->name('shop.profile.delete');
 });

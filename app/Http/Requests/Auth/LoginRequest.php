@@ -43,14 +43,48 @@ class LoginRequest extends FormRequest
         $this->ensureIsNotRateLimited();
 
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
-            RateLimiter::hit($this->throttleKey());
+            // Hit rate limiter with 300 seconds decay (5 minutes)
+            RateLimiter::hit($this->throttleKey(), 300);
+
+            // Log failed login attempt
+            \App\Services\ActivityLoggerService::log('failed_login', null, "Failed login attempt for email: " . $this->string('email'));
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
             ]);
         }
 
+        // Get the authenticated user
+        $user = Auth::user();
+
+        // Check if user is suspended or inactive
+        if ($user->isSuspended() || ! $user->is_active) {
+            Auth::logout();
+            RateLimiter::hit($this->throttleKey(), 300);
+            
+            \App\Services\ActivityLoggerService::log('failed_login', $user->id, 'Attempted login to suspended account.');
+
+            throw ValidationException::withMessages([
+                'email' => 'Your account has been suspended. Please contact support.',
+            ]);
+        }
+
+        // Check if user is deleted
+        if ($user->isDeletedStatus() || $user->trashed()) {
+            Auth::logout();
+            
+            \App\Services\ActivityLoggerService::log('failed_login', $user->id, 'Attempted login to soft-deleted account.');
+
+            throw ValidationException::withMessages([
+                'email' => 'Your account has been deleted.',
+            ]);
+        }
+
+        // Clear rate limit on successful authentication
         RateLimiter::clear($this->throttleKey());
+
+        // Log successful login
+        \App\Services\ActivityLoggerService::log('login', $user->id, 'Successfully logged in.');
     }
 
     /**
@@ -67,12 +101,16 @@ class LoginRequest extends FormRequest
         event(new Lockout($this));
 
         $seconds = RateLimiter::availableIn($this->throttleKey());
+        
+        $minutes = floor($seconds / 60);
+        $remSeconds = $seconds % 60;
+
+        $timeString = $minutes > 0 
+            ? "{$minutes} minutes and {$remSeconds} seconds" 
+            : "{$remSeconds} seconds";
 
         throw ValidationException::withMessages([
-            'email' => trans('auth.throttle', [
-                'seconds' => $seconds,
-                'minutes' => ceil($seconds / 60),
-            ]),
+            'email' => "Too many login attempts. Please try again in {$timeString}.",
         ]);
     }
 

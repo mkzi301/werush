@@ -17,8 +17,13 @@ class EmailVerificationNotificationController extends Controller
             return redirect()->intended(route('dashboard', absolute: false));
         }
 
-        $request->user()->sendEmailVerificationNotification();
+        try {
+            $request->user()->sendEmailVerificationNotification();
+            return back()->with('status', 'verification-link-sent');
+        } catch (\Throwable $e) {
+            logger()->error('Mail delivery failure during verification resend: ' . $e->getMessage());
 
-        return back()->with('status', 'verification-link-sent');
+            return back()->with('error', 'We were unable to connect to the mail server. Please try again in a few moments.');
+        }
     }
 }

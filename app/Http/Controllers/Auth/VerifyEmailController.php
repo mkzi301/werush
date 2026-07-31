@@ -19,7 +19,11 @@ class VerifyEmailController extends Controller
         }
 
         if ($request->user()->markEmailAsVerified()) {
+            $request->user()->update([
+                'status' => \App\Enums\UserStatus::Active
+            ]);
             event(new Verified($request->user()));
+            \App\Services\ActivityLoggerService::log('email_verification', $request->user()->id, 'Verified email address.');
         }
 
         return redirect()->intended(route('dashboard', absolute: false).'?verified=1');

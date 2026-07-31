@@ -1,47 +1,87 @@
 <x-guest-layout>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    <x-slot name="title">Sign In — WeRush</x-slot>
 
-    <form method="POST" action="{{ route('login') }}">
+    <div class="mb-8">
+        <h2 class="font-display text-2xl font-light tracking-widest text-[var(--color-gold-400)] uppercase">
+            Sign In
+        </h2>
+        <p class="text-xs text-[var(--color-obsidian-400)] tracking-wide mt-1">
+            Access your bespoke customer profile and fragrance vault.
+        </p>
+    </div>
+
+    <!-- Session Status -->
+    @if (session('status'))
+        <div class="card-luxury px-5 py-3 border-l-2 border-[var(--color-gold-500)] mb-5">
+            <p class="text-xs tracking-wider text-[var(--color-gold-400)]">{{ session('status') }}</p>
+        </div>
+    @endif
+
+    <form method="POST" action="{{ route('login') }}" class="space-y-5">
         @csrf
 
         <!-- Email Address -->
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <label for="email" class="block text-[0.65rem] tracking-[0.2em] uppercase font-semibold text-[var(--color-gold-600)] mb-1.5">
+                Email Address
+            </label>
+            <input id="email"
+                   class="input-luxury"
+                   type="email"
+                   name="email"
+                   value="{{ old('email') }}"
+                   required
+                   autofocus
+                   autocomplete="username"
+                   placeholder="alexander@example.com">
+            <x-input-error :messages="$errors->get('email')" class="mt-1" />
         </div>
 
         <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div>
+            <div class="flex items-center justify-between mb-1.5">
+                <label for="password" class="block text-[0.65rem] tracking-[0.2em] uppercase font-semibold text-[var(--color-gold-600)]">
+                    Password
+                </label>
+                @if (Route::has('password.request'))
+                    <a class="text-[0.65rem] text-[var(--color-gold-500)] hover:text-[var(--color-gold-300)] transition-colors tracking-wide underline"
+                       href="{{ route('password.request') }}">
+                        Forgot Password?
+                    </a>
+                @endif
+            </div>
+            <input id="password"
+                   class="input-luxury"
+                   type="password"
+                   name="password"
+                   required
+                   autocomplete="current-password"
+                   placeholder="••••••••">
+            <x-input-error :messages="$errors->get('password')" class="mt-1" />
         </div>
 
         <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded dark:bg-gray-900 border-gray-300 dark:border-gray-700 text-indigo-600 shadow-sm focus:ring-indigo-500 dark:focus:ring-indigo-600 dark:focus:ring-offset-gray-800" name="remember">
-                <span class="ms-2 text-sm text-gray-600 dark:text-gray-400">{{ __('Remember me') }}</span>
+        <div class="flex items-center">
+            <input id="remember_me"
+                   name="remember"
+                   type="checkbox"
+                   class="w-4 h-4 rounded-[2px] bg-[var(--color-obsidian-800)] border border-[rgba(212,160,23,0.2)] text-[var(--color-gold-500)] focus:ring-0 focus:ring-offset-0 focus:outline-none">
+            <label for="remember_me" class="ml-2.5 text-xs text-[var(--color-obsidian-400)] tracking-wide select-none">
+                Remember my session
             </label>
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
-            @endif
+        <div class="pt-4 flex flex-col gap-4">
+            <button type="submit" class="btn-gold w-full">
+                Sign In
+            </button>
 
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
+            <div class="text-center">
+                <a class="text-xs text-[var(--color-obsidian-400)] hover:text-[var(--color-gold-400)] transition-colors tracking-wide underline"
+                   href="{{ route('register') }}">
+                    New client? Create an account
+                </a>
+            </div>
         </div>
     </form>
 </x-guest-layout>
