@@ -5,9 +5,49 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
+    {{-- Favicon --}}
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" type="image/png" href="{{ asset('images/werush-favicon.png') }}">
+
     {{-- SEO --}}
     <title>{{ $title ?? config('werush.brand.name') . ' — ' . config('werush.brand.tagline') }}</title>
     <meta name="description" content="{{ $metaDescription ?? 'Discover rare and exquisite fragrances at WeRush — Luxury Fragrance House.' }}">
+    <link rel="canonical" href="{{ $canonicalUrl ?? url()->current() }}">
+
+    <meta property="og:site_name" content="{{ config('werush.brand.name') }}">
+    <meta property="og:title" content="{{ $title ?? config('werush.brand.name') }}">
+    <meta property="og:description" content="{{ $metaDescription ?? 'Discover rare and exquisite fragrances.' }}">
+    <meta property="og:type" content="{{ $ogType ?? 'website' }}">
+    <meta property="og:url" content="{{ $canonicalUrl ?? url()->current() }}">
+    <?php if (isset($ogImage)): ?>
+        <meta property="og:image" content="{{ $ogImage }}">
+    <?php endif; ?>
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $title ?? config('werush.brand.name') }}">
+    <meta name="twitter:description" content="{{ $metaDescription ?? 'Discover rare and exquisite fragrances.' }}">
+    <?php if (isset($ogImage)): ?>
+        <meta name="twitter:image" content="{{ $ogImage }}">
+    <?php endif; ?>
+
+    {{-- SEO Organization Schema --}}
+    @php
+        $orgSchema = [
+            "@context" => "https://schema.org",
+            "@type" => "Organization",
+            "name" => config('werush.brand.name'),
+            "url" => url('/'),
+            "logo" => asset('images/werush-logo.png'),
+            "sameAs" => [
+                "https://www.facebook.com/werush",
+                "https://twitter.com/werush",
+                "https://www.instagram.com/werush"
+            ]
+        ];
+    @endphp
+    <script type="application/ld+json">
+        {!! json_encode($orgSchema, JSON_UNESCAPED_SLASHES) !!}
+    </script>
 
     {{-- Fonts --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,6 +64,7 @@
           cartCount: 0,
           items: [],
           totals: { subtotal: 0, discount: 0, tax: 0, shipping: 0, grand_total: 0 },
+          mobileMenuOpen: false,
           fetchCart() {
               if ({{ auth()->check() ? 'true' : 'false' }}) {
                   fetch('{{ route('shop.cart.index') }}', { headers: { 'Accept': 'application/json' } })
@@ -70,20 +111,20 @@
             @scroll.window="scrolled = window.scrollY > 40"
             :class="scrolled ? 'bg-[var(--color-obsidian-950)]/95 backdrop-blur-md shadow-[0_1px_0_rgba(212,160,23,0.2)]' : 'bg-transparent'">
         <div class="max-w-7xl mx-auto px-6 lg:px-8">
-            <nav class="flex items-center justify-between h-20">
+            <nav class="flex md:grid md:grid-cols-3 items-center justify-between h-20">
 
                 {{-- Logo --}}
-                <a href="{{ route('home') }}" class="flex flex-col leading-none group">
-                    <span class="font-display text-2xl font-light tracking-[0.3em] text-gold-gradient uppercase">
-                        WeRush
-                    </span>
-                    <span class="text-[0.5rem] tracking-[0.45em] text-[var(--color-gold-600)] uppercase font-medium mt-0.5">
-                        Luxury Fragrance House
-                    </span>
-                </a>
+                <div class="flex items-center justify-start">
+                    <a href="{{ route('home') }}" class="flex items-center gap-2.5 group shrink-0">
+                        <img src="{{ asset('images/werush-logo.png') }}" alt="WeRush Logo" style="height: 32px !important; max-height: 32px !important; width: auto !important;" class="object-contain shrink-0" />
+                        <span class="font-display text-base md:text-xl font-light tracking-[0.2em] md:tracking-[0.25em] text-gold-gradient uppercase group-hover:text-[var(--color-gold-400)] transition-colors">
+                            WeRush
+                        </span>
+                    </a>
+                </div>
 
                 {{-- Desktop Navigation --}}
-                <div class="hidden md:flex items-center gap-8">
+                <div class="hidden md:flex items-center justify-center gap-8">
                     <a href="{{ route('home') }}"
                        class="text-xs tracking-[0.2em] uppercase font-medium text-[var(--color-obsidian-300)] hover:text-[var(--color-gold-400)] transition-colors duration-300">
                         Home
@@ -95,7 +136,7 @@
                 </div>
 
                 {{-- Right Actions --}}
-                <div class="flex items-center gap-5">
+                <div class="flex items-center justify-end gap-5">
                     @auth
                         @if(auth()->user()->isAdmin())
                             <a href="{{ route('admin.dashboard') }}"
@@ -204,10 +245,68 @@
                             Register
                         </a>
                     @endauth
+
+                    {{-- Mobile Menu Hamburger Button --}}
+                    <button @click="mobileMenuOpen = !mobileMenuOpen"
+                            class="md:hidden text-[var(--color-obsidian-300)] hover:text-[var(--color-gold-400)] transition-colors duration-300 cursor-pointer p-1"
+                            aria-label="Toggle Menu">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path :class="mobileMenuOpen ? 'hidden' : 'inline-flex'" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                            <path :class="mobileMenuOpen ? 'inline-flex' : 'hidden'" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18 18 6M6 6l12 12" />
+                        </svg>
+                    </button>
                 </div>
             </nav>
         </div>
     </header>
+
+    {{-- Mobile Navigation Overlay --}}
+    <div x-show="mobileMenuOpen"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 -translate-y-4"
+         x-transition:enter-end="opacity-100 translate-y-0"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100 translate-y-0"
+         x-transition:leave-end="opacity-0 -translate-y-4"
+         @click.outside="mobileMenuOpen = false"
+         class="fixed top-20 left-0 right-0 z-40 bg-[var(--color-obsidian-950)] border-b border-[rgba(212,160,23,0.15)] shadow-2xl md:hidden px-6 py-8"
+         x-cloak>
+        <div class="flex flex-col items-center justify-center text-center gap-6 py-4">
+            <a href="{{ route('home') }}" @click="mobileMenuOpen = false" class="text-sm tracking-[0.2em] uppercase font-medium text-white hover:text-[var(--color-gold-400)] py-2 transition-colors">Home</a>
+            <a href="{{ route('shop.products.index') }}" @click="mobileMenuOpen = false" class="text-sm tracking-[0.2em] uppercase font-medium text-white hover:text-[var(--color-gold-400)] py-2 transition-colors">Collection</a>
+            
+            @auth
+                @if(auth()->user()->isAdmin())
+                    <a href="{{ route('admin.dashboard') }}" @click="mobileMenuOpen = false" class="text-sm tracking-[0.2em] uppercase font-medium text-[var(--color-gold-400)] hover:text-[var(--color-gold-300)] py-2 transition-colors">Admin Dashboard</a>
+                @else
+                    <a href="{{ route('dashboard') }}" @click="mobileMenuOpen = false" class="text-sm tracking-[0.2em] uppercase font-medium text-white hover:text-[var(--color-gold-400)] py-2 transition-colors">My Account</a>
+                    <a href="{{ route('shop.wishlist.index') }}" @click="mobileMenuOpen = false" class="text-sm tracking-[0.2em] uppercase font-medium text-white hover:text-[var(--color-gold-400)] py-2 transition-colors flex items-center justify-center gap-2">
+                        <span>Wishlist</span>
+                        @php $wlCount = auth()->user()->wishlists()->count(); @endphp
+                        @if($wlCount > 0)
+                            <span class="bg-[var(--color-gold-500)] text-black font-semibold text-[0.6rem] px-2 py-0.5 rounded-full">
+                                {{ $wlCount }}
+                            </span>
+                        @endif
+                    </a>
+                    <button type="button" @click="cartOpen = true; mobileMenuOpen = false" class="text-sm tracking-[0.2em] uppercase font-medium text-white hover:text-[var(--color-gold-400)] py-2 transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                        <span>Cart</span>
+                        <span class="bg-[var(--color-gold-500)] text-black font-semibold text-[0.6rem] px-2 py-0.5 rounded-full" x-text="cartCount" x-show="cartCount > 0"></span>
+                    </button>
+                @endif
+                
+                <form method="POST" action="{{ route('logout') }}" class="w-full">
+                    @csrf
+                    <button type="submit" @click="mobileMenuOpen = false" class="text-sm tracking-[0.2em] uppercase font-medium text-red-400 hover:text-red-300 py-2 transition-colors cursor-pointer w-full text-center">
+                        Sign Out
+                    </button>
+                </form>
+            @else
+                <a href="{{ route('login') }}" @click="mobileMenuOpen = false" class="text-sm tracking-[0.2em] uppercase font-medium text-white hover:text-[var(--color-gold-400)] py-2 transition-colors">Sign In</a>
+                <a href="{{ route('register') }}" @click="mobileMenuOpen = false" class="btn-ghost text-center py-2.5 px-6 text-[0.65rem] tracking-[0.2em]">Register</a>
+            @endauth
+        </div>
+    </div>
 
     {{-- ================================================================
          Flash Messages
@@ -250,13 +349,13 @@
 
                 {{-- Brand --}}
                 <div class="md:col-span-2">
-                    <div class="flex flex-col leading-none mb-6">
-                        <span class="font-display text-3xl font-light tracking-[0.3em] text-gold-gradient uppercase">
-                            WeRush
-                        </span>
-                        <span class="text-[0.55rem] tracking-[0.45em] text-[var(--color-gold-600)] uppercase font-medium mt-1">
-                            Luxury Fragrance House
-                        </span>
+                    <div class="flex items-center gap-3 md:gap-4 mb-6">
+                        <img src="{{ asset('images/werush-logo.png') }}" alt="WeRush Logo" style="height: 40px !important; max-height: 40px !important; width: auto !important;" class="object-contain shrink-0" />
+                        <div class="flex flex-col leading-none">
+                            <span class="font-display text-2xl md:text-3xl font-light tracking-[0.25em] md:tracking-[0.3em] text-gold-gradient uppercase">
+                                WeRush
+                            </span>
+                        </div>
                     </div>
                     <p class="text-sm text-[var(--color-obsidian-400)] leading-relaxed max-w-xs">
                         Curating the world's most exceptional fragrances for those who seek beauty in every detail.
@@ -287,6 +386,8 @@
             </div>
         </div>
     </footer>
+
+    <x-toast />
 
     @include('shop.cart-drawer')
 

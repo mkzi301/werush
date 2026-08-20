@@ -18,6 +18,6 @@ test('homepage loads successfully with luxury theme elements', function () {
     // Verify it renders WeRush brand indicators
     $response->assertSee('WeRush');
     $response->assertSee('Luxury Fragrance House');
-    $response->assertSee('The Art of Invisible Luxury');
-    $response->assertSee('VIP Membership');
+    $response->assertSee('Invisible Luxury');
+    $response->assertSee('Explore Boutique');
 });

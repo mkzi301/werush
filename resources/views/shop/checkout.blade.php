@@ -17,7 +17,7 @@
             <div class="lg:col-span-8 space-y-8">
                 
                 {{-- Address Book Selection Section --}}
-                <div class="card-luxury p-8">
+                <div class="card-luxury p-5 sm:p-8">
                     <div class="flex justify-between items-center mb-6">
                         <h3 class="font-display text-lg tracking-wider text-[var(--color-gold-400)] uppercase">
                             1. Select Delivery Address
@@ -96,17 +96,18 @@
                                     </div>
                                 </label>
 
-                                <label class="border border-[rgba(212,160,23,0.15)] p-5 rounded-[2px] bg-[var(--color-obsidian-900)] cursor-pointer hover:border-[var(--color-gold-500)] transition-all flex items-start gap-3">
+                                <label class="border border-[rgba(212,160,23,0.08)] p-5 rounded-[2px] bg-[var(--color-obsidian-950)] opacity-50 cursor-not-allowed flex items-start gap-3">
                                     <div class="flex items-center h-5 mt-0.5">
                                         <input type="radio"
                                                name="payment_method"
                                                value="razorpay"
-                                               required
-                                               class="w-4 h-4 text-[var(--color-gold-500)] focus:ring-0">
+                                               disabled
+                                               class="w-4 h-4 text-[var(--color-obsidian-600)] focus:ring-0 cursor-not-allowed">
                                     </div>
                                     <div class="text-xs">
-                                        <p class="font-semibold text-white">Online Payment (Razorpay)</p>
-                                        <p class="text-[var(--color-obsidian-400)] font-light mt-1">Pay instantly with Credit Card, UPI, Netbanking, or Wallet.</p>
+                                        <p class="font-semibold text-[var(--color-obsidian-400)]">Online Payment (Razorpay)</p>
+                                        <p class="text-[var(--color-gold-500)] font-semibold mt-1">Currently Unavailable</p>
+                                        <p class="text-[var(--color-obsidian-500)] font-light mt-1">Pay instantly with Credit Card, UPI, Netbanking, or Wallet.</p>
                                     </div>
                                 </label>
                             </div>
@@ -129,7 +130,7 @@
             </div>
 
             {{-- Right Side: Order Review Summary (4 columns) --}}
-            <div class="lg:col-span-4 card-luxury p-8 space-y-6">
+            <div class="lg:col-span-4 card-luxury p-5 sm:p-8 space-y-6">
                 <h3 class="font-display text-lg tracking-wider text-[var(--color-gold-400)] uppercase pb-3 border-b border-[rgba(212,160,23,0.1)]">
                     Order Summary
                 </h3>
@@ -140,6 +141,7 @@
                         @php
                             $variant = $item['variant'];
                             $mainImage = $variant->product->primary_image?->thumbnail_url ?? asset('placeholder.png');
+                            $itemDetails = app(\App\Domains\Shop\Services\PricingService::class)->calculateItemDetails($variant, $item['quantity']);
                         @endphp
                         <div class="flex gap-3 items-center">
                             <div class="w-12 aspect-[3/4] bg-[var(--color-obsidian-900)] border border-[rgba(212,160,23,0.1)] overflow-hidden flex-shrink-0">
@@ -149,6 +151,7 @@
                                 <h4 class="text-white truncate uppercase font-semibold">{{ $variant->product->name }}</h4>
                                 <p class="text-[var(--color-gold-600)] text-[0.65rem] font-medium tracking-wide">{{ $variant->name }}</p>
                                 <p class="text-[var(--color-obsidian-400)] mt-0.5">Qty: {{ $item['quantity'] }}</p>
+                                <p class="text-[var(--color-obsidian-400)] mt-0.5">GST / Tax: {{ number_format($itemDetails['tax_rate'], 2) }}% (₹{{ number_format($itemDetails['tax_amount']) }})</p>
                             </div>
                             <span class="text-xs text-[var(--color-gold-400)] font-semibold">₹{{ number_format($item['subtotal']) }}</span>
                         </div>
@@ -162,7 +165,7 @@
                         <span class="text-white">₹{{ number_format($totals['subtotal']) }}</span>
                     </div>
                     <div class="flex justify-between">
-                        <span>Luxury GST (18%)</span>
+                        <span>GST / Tax</span>
                         <span class="text-white">₹{{ number_format($totals['tax']) }}</span>
                     </div>
                     <div class="flex justify-between">
@@ -207,7 +210,7 @@
                      x-transition:leave="ease-in duration-200"
                      x-transition:leave-start="opacity-100 translate-y-0"
                      x-transition:leave-end="opacity-0 translate-y-4"
-                     class="relative w-full max-w-lg card-luxury p-8 text-left bg-[var(--color-obsidian-900)] border border-[rgba(212,160,23,0.15)] shadow-2xl">
+                     class="relative w-full max-w-lg card-luxury p-5 sm:p-8 text-left bg-[var(--color-obsidian-900)] border border-[rgba(212,160,23,0.15)] shadow-2xl">
                     
                     {{-- Title --}}
                     <div class="mb-6 flex justify-between items-center border-b border-[rgba(212,160,23,0.1)] pb-3">

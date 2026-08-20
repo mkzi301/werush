@@ -93,8 +93,20 @@ Route::prefix('admin')
         // Customer Orders (Admin)
         Route::get('/orders', [\App\Http\Controllers\Admin\OrderController::class, 'index'])
             ->name('orders.index');
+        Route::post('/orders/bulk-update', [\App\Http\Controllers\Admin\OrderController::class, 'bulkUpdate'])
+            ->name('orders.bulk_update');
         Route::get('/orders/{id}', [\App\Http\Controllers\Admin\OrderController::class, 'show'])
             ->name('orders.show');
         Route::post('/orders/{id}/status', [\App\Http\Controllers\Admin\OrderController::class, 'updateStatus'])
             ->name('orders.update_status');
+        Route::post('/orders/{id}/tracking', [\App\Http\Controllers\Admin\OrderController::class, 'updateTracking'])
+            ->name('orders.update_tracking');
+
+        // Admin Payment Management
+        Route::get('/payments', [\App\Http\Controllers\Admin\PaymentController::class, 'index'])
+            ->name('payments.index');
+        Route::get('/payments/{id}', [\App\Http\Controllers\Admin\PaymentController::class, 'show'])
+            ->name('payments.show');
+        Route::post('/payments/{id}/refund', [\App\Http\Controllers\Admin\PaymentController::class, 'refund'])
+            ->name('payments.refund');
     });

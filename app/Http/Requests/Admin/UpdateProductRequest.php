@@ -31,6 +31,7 @@ class UpdateProductRequest extends FormRequest
             'base_price'        => ['required', 'numeric', 'min:0'],
             'sale_price'        => ['nullable', 'numeric', 'min:0', 'lt:base_price'],
             'stock'             => ['required', 'integer', 'min:0'],
+            'tax_rate'          => ['required', 'numeric', 'min:0', 'max:100'],
             'status'            => ['required', new Enum(ProductStatus::class)],
             'gender'            => ['nullable', 'string', 'in:unisex,male,female'],
             'fragrance_family'  => ['nullable', 'string', 'max:100'],

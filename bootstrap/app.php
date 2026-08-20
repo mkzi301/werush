@@ -19,6 +19,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'customer'    => \App\Http\Middleware\CustomerMiddleware::class,
             'user.active' => EnsureUserIsActive::class,
         ]);
+        $middleware->validateCsrfTokens(except: [
+            '/webhooks/payment',
+            'webhooks/payment',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

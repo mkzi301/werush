@@ -43,8 +43,11 @@ class ProductRepository implements ProductRepositoryInterface
             $search = $filters['search'];
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('sku', 'like', "%{$search}%")
                   ->orWhere('fragrance_notes', 'like', "%{$search}%")
-                  ->orWhere('ingredients', 'like', "%{$search}%")
+                  ->orWhere('gender', 'like', "%{$search}%")
+                  ->orWhere('fragrance_family', 'like', "%{$search}%")
+                  ->orWhere('concentration', 'like', "%{$search}%")
                   ->orWhereHas('brand', function ($qb) use ($search) {
                       $qb->where('name', 'like', "%{$search}%");
                   })
@@ -54,19 +57,21 @@ class ProductRepository implements ProductRepositoryInterface
             });
         }
 
-        // 2. Category Filter (slug or ID)
+        // 2. Category Filter (slug, array of slugs, or ID)
         if (! empty($filters['category'])) {
-            $query->whereHas('category', function ($q) use ($filters) {
-                $q->where('slug', $filters['category']);
+            $categories = is_array($filters['category']) ? $filters['category'] : explode(',', $filters['category']);
+            $query->whereHas('category', function ($q) use ($categories) {
+                $q->whereIn('slug', $categories);
             });
         } elseif (! empty($filters['category_id'])) {
             $query->where('category_id', $filters['category_id']);
         }
 
-        // 3. Brand Filter (slug or ID)
+        // 3. Brand Filter (slug, array of slugs, or ID)
         if (! empty($filters['brand'])) {
-            $query->whereHas('brand', function ($q) use ($filters) {
-                $q->where('slug', $filters['brand']);
+            $brands = is_array($filters['brand']) ? $filters['brand'] : explode(',', $filters['brand']);
+            $query->whereHas('brand', function ($q) use ($brands) {
+                $q->whereIn('slug', $brands);
             });
         } elseif (! empty($filters['brand_id'])) {
             $query->where('brand_id', $filters['brand_id']);
@@ -74,42 +79,93 @@ class ProductRepository implements ProductRepositoryInterface
 
         // 4. Gender Filter
         if (! empty($filters['gender'])) {
-            $query->where('gender', $filters['gender']);
+            $genders = is_array($filters['gender']) ? $filters['gender'] : explode(',', $filters['gender']);
+            $query->whereIn('gender', $genders);
         }
 
         // 5. Longevity Filter
         if (! empty($filters['longevity'])) {
-            $query->where('longevity', $filters['longevity']);
+            $longevities = is_array($filters['longevity']) ? $filters['longevity'] : explode(',', $filters['longevity']);
+            $query->whereIn('longevity', $longevities);
         }
 
-        // 6. Price Range Filters
+        // 6. Concentration Filter
+        if (! empty($filters['concentration'])) {
+            $concentrations = is_array($filters['concentration']) ? $filters['concentration'] : explode(',', $filters['concentration']);
+            $query->whereIn('concentration', $concentrations);
+        }
+
+        // 7. Projection Filter
+        if (! empty($filters['projection'])) {
+            $projections = is_array($filters['projection']) ? $filters['projection'] : explode(',', $filters['projection']);
+            $query->whereIn('projection', $projections);
+        }
+
+        // 8. Season Filter
+        if (! empty($filters['season'])) {
+            $seasons = is_array($filters['season']) ? $filters['season'] : explode(',', $filters['season']);
+            $query->whereIn('season', $seasons);
+        }
+
+        // 9. Occasion Filter
+        if (! empty($filters['occasion'])) {
+            $occasions = is_array($filters['occasion']) ? $filters['occasion'] : explode(',', $filters['occasion']);
+            $query->whereIn('occasion', $occasions);
+        }
+
+        // 10. Fragrance Family Filter
+        if (! empty($filters['fragrance_family'])) {
+            $families = is_array($filters['fragrance_family']) ? $filters['fragrance_family'] : explode(',', $filters['fragrance_family']);
+            $query->whereIn('fragrance_family', $families);
+        }
+
         if (isset($filters['min_price']) && $filters['min_price'] !== '') {
-            $query->where(function ($q) use ($filters) {
-                $q->whereRaw('COALESCE(sale_price, base_price) >= ?', [$filters['min_price']]);
+            $minPrice = (float) $filters['min_price'];
+            $query->where(function ($q) use ($minPrice) {
+                $q->whereRaw('CAST(COALESCE(sale_price, base_price) AS NUMERIC) >= ?', [$minPrice]);
             });
         }
         if (isset($filters['max_price']) && $filters['max_price'] !== '') {
-            $query->where(function ($q) use ($filters) {
-                $q->whereRaw('COALESCE(sale_price, base_price) <= ?', [$filters['max_price']]);
+            $maxPrice = (float) $filters['max_price'];
+            $query->where(function ($q) use ($maxPrice) {
+                $q->whereRaw('CAST(COALESCE(sale_price, base_price) AS NUMERIC) <= ?', [$maxPrice]);
             });
         }
 
-        // 7. Stock status
-        if (! empty($filters['in_stock'])) {
+        // 12. Stock / Availability
+        if (! empty($filters['availability'])) {
+            if ($filters['availability'] === 'in_stock') {
+                $query->where('stock', '>', 0);
+            } elseif ($filters['availability'] === 'out_of_stock') {
+                $query->where('stock', '=', 0);
+            }
+        } elseif (! empty($filters['in_stock'])) {
             $query->inStock();
         }
 
-        // 8. Sorting
+        // 13. Sorting
         $sortBy = $filters['sort_by'] ?? 'newest';
         switch ($sortBy) {
             case 'price_asc':
-                $query->orderByRaw('COALESCE(sale_price, base_price) ASC');
+                $query->orderByRaw('CAST(COALESCE(sale_price, base_price) AS NUMERIC) ASC');
                 break;
             case 'price_desc':
-                $query->orderByRaw('COALESCE(sale_price, base_price) DESC');
+                $query->orderByRaw('CAST(COALESCE(sale_price, base_price) AS NUMERIC) DESC');
                 break;
             case 'best_selling':
-                $query->orderByDesc('is_featured')->orderByDesc('rating');
+                $query->orderByDesc('is_best_seller')->orderByDesc('rating');
+                break;
+            case 'most_popular':
+                $query->orderByDesc('rating')->orderByDesc('is_featured');
+                break;
+            case 'featured':
+                $query->orderByDesc('is_featured')->orderByDesc('created_at');
+                break;
+            case 'oldest':
+                $query->orderBy('created_at', 'asc');
+                break;
+            case 'alphabetical':
+                $query->orderBy('name', 'asc');
                 break;
             case 'newest':
             default:

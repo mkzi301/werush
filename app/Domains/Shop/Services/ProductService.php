@@ -86,6 +86,7 @@ class ProductService
                 'base_price'        => $data['base_price'],
                 'sale_price'        => $data['sale_price'] ?? null,
                 'stock'             => $data['stock'],
+                'tax_rate'          => $data['tax_rate'] ?? 18.00,
                 'status'            => $data['status'] ?? ProductStatus::Active->value,
                 'gender'            => $data['gender'] ?? 'unisex',
                 'fragrance_family'  => $data['fragrance_family'] ?? null,
@@ -146,6 +147,8 @@ class ProductService
 
             ActivityLoggerService::log('product_created', auth()->id(), "Created product '{$product->name}' (SKU: {$product->sku}).");
 
+            $this->clearHomepageCache();
+
             return $product->fresh(['category', 'brand', 'variants', 'images']);
         });
     }
@@ -181,6 +184,7 @@ class ProductService
                 'base_price'        => $data['base_price'],
                 'sale_price'        => $data['sale_price'] ?? null,
                 'stock'             => $data['stock'],
+                'tax_rate'          => $data['tax_rate'] ?? 18.00,
                 'status'            => $data['status'] ?? ProductStatus::Active->value,
                 'gender'            => $data['gender'] ?? 'unisex',
                 'fragrance_family'  => $data['fragrance_family'] ?? null,
@@ -259,6 +263,8 @@ class ProductService
 
             ActivityLoggerService::log('product_updated', auth()->id(), "Updated product '{$product->name}' (#{$product->id}).");
 
+            $this->clearHomepageCache();
+
             return $product->fresh(['category', 'brand', 'variants', 'images']);
         });
     }
@@ -274,6 +280,8 @@ class ProductService
 
         ActivityLoggerService::log('product_deleted', auth()->id(), "Soft deleted product '{$name}' (#{$id}).");
 
+        $this->clearHomepageCache();
+
         return $res;
     }
 
@@ -285,6 +293,8 @@ class ProductService
         $res = (bool) $product->restore();
 
         ActivityLoggerService::log('product_restored', auth()->id(), "Restored product '{$product->name}' (#{$product->id}).");
+
+        $this->clearHomepageCache();
 
         return $res;
     }
@@ -306,6 +316,8 @@ class ProductService
             $res = (bool) $product->forceDelete();
 
             ActivityLoggerService::log('product_permanently_deleted', auth()->id(), "Permanently deleted product '{$name}' (#{$id}).");
+
+            $this->clearHomepageCache();
 
             return $res;
         });
@@ -435,6 +447,8 @@ class ProductService
 
             ActivityLoggerService::log('bulk_product_action', auth()->id(), "Executed bulk {$action} on " . count($ids) . " product(s).");
 
+            $this->clearHomepageCache();
+
             return $count;
         });
     }
@@ -510,5 +524,31 @@ class ProductService
             logger()->warning('Image resize fallback triggered: ' . $e->getMessage());
             Storage::disk('public')->put($targetRelativePath, file_get_contents($sourcePath));
         }
+    }
+
+    public function getRelatedProducts(Product $product, int $limit = 4): Collection
+    {
+        return Product::active()
+            ->where('id', '!=', $product->id)
+            ->where(function ($q) use ($product) {
+                $q->where('brand_id', $product->brand_id)
+                  ->orWhere('category_id', $product->category_id)
+                  ->orWhere('fragrance_family', $product->fragrance_family)
+                  ->orWhere('gender', $product->gender)
+                  ->orWhereBetween('base_price', [$product->base_price * 0.7, $product->base_price * 1.3]);
+            })
+            ->with(['brand', 'category', 'images'])
+            ->limit($limit)
+            ->get();
+    }
+
+    public function clearHomepageCache(): void
+    {
+        \Illuminate\Support\Facades\Cache::forget('homepage_featured_products');
+        \Illuminate\Support\Facades\Cache::forget('homepage_new_arrivals');
+        \Illuminate\Support\Facades\Cache::forget('homepage_best_sellers');
+        \Illuminate\Support\Facades\Cache::forget('homepage_trending_products');
+        \Illuminate\Support\Facades\Cache::forget('navigation_categories');
+        \Illuminate\Support\Facades\Cache::forget('active_brands');
     }
 }

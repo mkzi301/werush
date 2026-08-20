@@ -8,6 +8,7 @@ use App\Domains\User\Models\Address;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Enums\Courier;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,6 +21,7 @@ class Order extends Model
 
     protected $fillable = [
         'order_number',
+        'invoice_number',
         'user_id',
         'address_id',
         'address_snapshot',
@@ -32,6 +34,9 @@ class Order extends Model
         'payment_status',
         'status',
         'notes',
+        'courier',
+        'tracking_number',
+        'internal_notes',
         'shipped_at',
         'delivered_at',
     ];
@@ -48,6 +53,7 @@ class Order extends Model
             'payment_method'   => PaymentMethod::class,
             'payment_status'   => PaymentStatus::class,
             'status'           => OrderStatus::class,
+            'courier'          => Courier::class,
             'shipped_at'       => 'datetime',
             'delivered_at'     => 'datetime',
         ];
@@ -70,6 +76,16 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function histories(): HasMany
+    {
+        return $this->hasMany(OrderHistory::class)->orderByDesc('created_at');
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(\App\Domains\Payments\Models\Payment::class)->orderByDesc('id');
     }
 
     // -------------------------------------------------------------------------

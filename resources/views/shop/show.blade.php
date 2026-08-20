@@ -70,20 +70,42 @@
          }">
 
         {{-- Breadcrumb --}}
-        <div class="mb-10 text-[0.65rem] tracking-[0.2em] uppercase text-[var(--color-obsidian-400)] flex items-center justify-between">
-            <div>
-                <a href="{{ route('home') }}" class="hover:text-[var(--color-gold-400)] transition-colors">Home</a>
-                <span class="mx-2">/</span>
-                <a href="{{ route('shop.products.index') }}" class="hover:text-[var(--color-gold-400)] transition-colors">Collection</a>
-                <span class="mx-2">/</span>
-                <span class="text-[var(--color-gold-500)] font-semibold">{{ $product->name }}</span>
-            </div>
+        <div class="flex items-center justify-between mb-6">
+            <x-breadcrumbs :items="['Boutique Catalog' => route('shop.products.index'), $product->name => '']" />
             @if(($product->status->value ?? $product->status) !== 'active')
                 <div class="px-3 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold text-xs rounded uppercase">
                     Admin Preview Mode ({{ ucfirst($product->status->value ?? $product->status) }})
                 </div>
             @endif
         </div>
+
+        {{-- SEO Structured Product JSON-LD --}}
+        @php
+            $prodSchema = [
+                "@context" => "https://schema.org",
+                "@type" => "Product",
+                "name" => $product->name,
+                "image" => [
+                    $product->primary_image?->medium_url ?? asset('placeholder.png')
+                ],
+                "description" => strip_tags($product->description),
+                "sku" => $product->sku ?? $product->variants->first()?->sku ?? '',
+                "brand" => [
+                    "@type" => "Brand",
+                    "name" => $product->brand->name ?? 'House Exclusive'
+                ],
+                "offers" => [
+                    "@type" => "Offer",
+                    "url" => url()->current(),
+                    "priceCurrency" => "INR",
+                    "price" => $product->effective_price,
+                    "availability" => $product->stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock'
+                ]
+            ];
+        @endphp
+        <script type="application/ld+json">
+            {!! json_encode($prodSchema, JSON_UNESCAPED_SLASHES) !!}
+        </script>
 
         {{-- Main Grid --}}
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start mb-16">
@@ -220,7 +242,7 @@
                 <div class="pt-4 flex flex-col sm:flex-row gap-3">
                     @auth
                         <template x-if="activeVariant && activeVariant.stock > 0">
-                            <div class="flex-1 flex gap-3">
+                            <div class="flex-1 flex flex-col sm:flex-row gap-3">
                                 {{-- Add to Cart --}}
                                 <button type="button"
                                         @click="addToCart(activeVariantId, quantity)"
@@ -260,8 +282,84 @@
                         </a>
                     @endauth
                 </div>
-            </div>
-        </div>
+
+                {{-- Share Buttons Block --}}
+                <div class="pt-6 border-t border-[rgba(212,160,23,0.08)] space-y-3">
+                    <span class="text-[0.6rem] tracking-[0.25em] uppercase text-[var(--color-obsidian-400)] block font-semibold">Share Masterpiece</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a href="https://api.whatsapp.com/send?text={{ urlencode($product->name . ' — ' . url()->current()) }}" 
+                           target="_blank" 
+                           class="p-2.5 bg-[var(--color-obsidian-900)] border border-[rgba(212,160,23,0.1)] hover:border-[var(--color-gold-500)] text-zinc-400 hover:text-white transition-colors"
+                           title="Share on WhatsApp">
+                            <span class="text-[0.65rem] tracking-wider uppercase px-2 font-medium">WhatsApp</span>
+                        </a>
+                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(url()->current()) }}" 
+                           target="_blank" 
+                           class="p-2.5 bg-[var(--color-obsidian-900)] border border-[rgba(212,160,23,0.1)] hover:border-[var(--color-gold-500)] text-zinc-400 hover:text-white transition-colors"
+                           title="Share on Facebook">
+                            <span class="text-[0.65rem] tracking-wider uppercase px-2 font-medium">Facebook</span>
+                        </a>
+                        <a href="https://x.com/intent/tweet?text={{ urlencode($product->name) }}&url={{ urlencode(url()->current()) }}" 
+                           target="_blank" 
+                           class="p-2.5 bg-[var(--color-obsidian-900)] border border-[rgba(212,160,23,0.1)] hover:border-[var(--color-gold-500)] text-zinc-400 hover:text-white transition-colors"
+                           title="Share on X">
+                            <span class="text-[0.65rem] tracking-wider uppercase px-2 font-medium">X</span>
+                        </a>
+                        <a href="mailto:?subject={{ rawurlencode($product->name) }}&body={{ rawurlencode('Discover this rare fragrance: ' . url()->current()) }}" 
+                           class="p-2.5 bg-[var(--color-obsidian-900)] border border-[rgba(212,160,23,0.1)] hover:border-[var(--color-gold-500)] text-zinc-400 hover:text-white transition-colors"
+                           title="Share via Email">
+                            <span class="text-[0.65rem] tracking-wider uppercase px-2 font-medium">Email</span>
+                        </a>
+                        <button type="button" 
+                                @click="navigator.clipboard.writeText('{{ url()->current() }}'); $dispatch('toast', { message: 'Bespoke link copied to clipboard.', type: 'success' })"
+                                class="p-2.5 bg-[var(--color-obsidian-900)] border border-[rgba(212,160,23,0.1)] hover:border-[var(--color-gold-500)] text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                                title="Copy link">
+                            <span class="text-[0.65rem] tracking-wider uppercase px-2 font-medium">Copy Link</span>
+                        </button>
+                    </div>
+                </div>
+
+                {{-- Sticky Add to Cart Float panel --}}
+                <div x-data="{ showSticky: false }"
+                     x-init="window.addEventListener('scroll', () => { showSticky = window.scrollY > 500 })"
+                     x-show="showSticky"
+                     x-transition:enter="transition ease-out duration-300 transform"
+                     x-transition:enter-start="translate-y-full opacity-0"
+                     x-transition:enter-end="translate-y-0 opacity-100"
+                     x-transition:leave="transition ease-in duration-200 transform"
+                     x-transition:leave-start="translate-y-0 opacity-100"
+                     x-transition:leave-end="translate-y-full opacity-0"
+                     class="fixed bottom-0 left-0 right-0 z-40 bg-[var(--color-obsidian-950)] border-t border-[var(--color-gold-900)] py-4 px-4 sm:px-6 shadow-2xl flex items-center justify-between gap-2 sm:gap-4 max-w-7xl mx-auto rounded-t-lg"
+                     x-cloak>
+                    <div class="flex items-center gap-2 sm:gap-4">
+                        <img src="{{ $product->primary_image?->thumbnail_url ?? asset('placeholder.png') }}" class="w-10 h-12 object-cover bg-zinc-900 hidden sm:block">
+                        <div>
+                            <span class="text-[0.55rem] tracking-[0.2em] text-[var(--color-gold-600)] uppercase font-semibold block">{{ $product->brand->name ?? 'House Exclusive' }}</span>
+                            <span class="text-xs uppercase font-light text-white tracking-wider truncate max-w-[120px] sm:max-w-[200px] block">{{ $product->name }}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <span class="text-xs text-[var(--color-gold-400)] font-semibold" x-text="priceDisplay"></span>
+                        @auth
+                            <template x-if="activeVariant && activeVariant.stock > 0">
+                                <button type="button" 
+                                        @click="addToCart(activeVariantId, quantity)" 
+                                        class="btn-gold !py-2.5 !px-3 sm:!px-6 text-[0.65rem] font-semibold uppercase tracking-wider">
+                                    Add to Bag
+                                </button>
+                            </template>
+                            <template x-if="!activeVariant || activeVariant.stock === 0">
+                                <button type="button" disabled class="btn-ghost !py-2.5 !px-3 sm:!px-6 opacity-50 cursor-not-allowed text-[0.65rem] uppercase tracking-wider font-semibold">
+                                    Sold Out
+                                </button>
+                            </template>
+                        @else
+                            <a href="{{ route('login') }}" class="btn-gold !py-2.5 !px-3 sm:!px-6 text-[0.65rem] font-semibold uppercase tracking-wider">
+                                Sign In
+                            </a>
+                        @endauth
+                    </div>
+                </div>
 
         {{-- Bottom Details Tab Container --}}
         <div class="mt-16 border-t border-[rgba(212,160,23,0.15)] pt-12">
@@ -545,6 +643,73 @@
 
             </div>
         </div>
+
+        {{-- Recommendations Sections --}}
+
+        {{-- Related Products --}}
+        @if(!$relatedProducts->isEmpty())
+            <div class="mt-24 border-t border-[rgba(212,160,23,0.1)] pt-16">
+                <div class="mb-12 text-center">
+                    <span class="text-[0.55rem] tracking-[0.3em] uppercase text-[var(--color-gold-600)] font-semibold block mb-2">Boutique Selection</span>
+                    <h2 class="font-display text-2xl font-light tracking-widest text-white uppercase">Related Fragrances</h2>
+                    <div class="divider-gold mt-3"></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                    @foreach($relatedProducts as $p)
+                        @include('shop.partials.product-card', ['product' => $p])
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
+        {{-- Same Brand --}}
+        @if(!$sameBrandProducts->isEmpty())
+            <div class="mt-20 border-t border-[rgba(212,160,23,0.1)] pt-16">
+                <div class="mb-12 text-center">
+                    <span class="text-[0.55rem] tracking-[0.3em] uppercase text-[var(--color-gold-600)] font-semibold block mb-2">Heritage House</span>
+                    <h2 class="font-display text-2xl font-light tracking-widest text-white uppercase">More from {{ $product->brand->name ?? 'This Brand' }}</h2>
+                    <div class="divider-gold mt-3"></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                    @foreach($sameBrandProducts as $p)
+                        @include('shop.partials.product-card', ['product' => $p])
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
+        {{-- Same Category --}}
+        @if(!$sameCategoryProducts->isEmpty())
+            <div class="mt-20 border-t border-[rgba(212,160,23,0.1)] pt-16">
+                <div class="mb-12 text-center">
+                    <span class="text-[0.55rem] tracking-[0.3em] uppercase text-[var(--color-gold-600)] font-semibold block mb-2">Fragrance Family</span>
+                    <h2 class="font-display text-2xl font-light tracking-widest text-white uppercase">Similar to {{ $product->category->name ?? 'This Category' }}</h2>
+                    <div class="divider-gold mt-3"></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                    @foreach($sameCategoryProducts as $p)
+                        @include('shop.partials.product-card', ['product' => $p])
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
+        {{-- Recently Viewed --}}
+        @if(!$recentlyViewed->isEmpty())
+            <div class="mt-20 border-t border-[rgba(212,160,23,0.1)] pt-16">
+                <div class="mb-12 text-center">
+                    <span class="text-[0.55rem] tracking-[0.3em] uppercase text-[var(--color-gold-600)] font-semibold block mb-2">Your Footsteps</span>
+                    <h2 class="font-display text-2xl font-light tracking-widest text-white uppercase">Recently Viewed</h2>
+                    <div class="divider-gold mt-3"></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                    @foreach($recentlyViewed as $p)
+                        @include('shop.partials.product-card', ['product' => $p])
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
     </div>
 
     @push('scripts')

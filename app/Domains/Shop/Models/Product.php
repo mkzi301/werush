@@ -52,6 +52,7 @@ class Product extends Model
         'meta_description',
         'og_image',
         'canonical_url',
+        'tax_rate',
     ];
 
     protected function casts(): array
@@ -68,6 +69,7 @@ class Product extends Model
             'rating'         => 'decimal:1',
             'average_rating' => 'decimal:2',
             'review_count'   => 'integer',
+            'tax_rate'       => 'decimal:2',
         ];
     }
 

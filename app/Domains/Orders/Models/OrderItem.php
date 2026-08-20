@@ -21,6 +21,8 @@ class OrderItem extends Model
         'unit_price',
         'quantity',
         'subtotal',
+        'tax_rate',
+        'tax_amount',
     ];
 
     protected function casts(): array
@@ -29,6 +31,8 @@ class OrderItem extends Model
             'unit_price' => 'decimal:2',
             'subtotal'   => 'decimal:2',
             'quantity'   => 'integer',
+            'tax_rate'   => 'decimal:2',
+            'tax_amount' => 'decimal:2',
         ];
     }
 

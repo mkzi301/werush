@@ -89,6 +89,7 @@ test('admin can create a new fragrance product with olfactory notes and images',
         'heart_notes'       => 'Bulgarian Rose, Oud',
         'base_notes'        => 'Ambergris, Leather',
         'is_featured'       => true,
+        'tax_rate'          => 18.00,
         'images'            => [$img1, $img2, $img3, $img4],
     ]);
 

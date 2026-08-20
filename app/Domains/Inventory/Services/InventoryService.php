@@ -10,6 +10,9 @@ use App\Domains\Inventory\Repositories\Contracts\InventoryRepositoryInterface;
 use App\Domains\Shop\Models\ProductVariant;
 use App\Enums\InventoryMovementType;
 use App\Enums\ReservationStatus;
+use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
+use App\Domains\Orders\Models\Order;
 use App\Services\ActivityLoggerService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -221,5 +224,60 @@ class InventoryService
         }
 
         return $count;
+    }
+
+    /**
+     * Restore stock to inventory when an order is cancelled or refunded.
+     * Prevents duplicate restoration.
+     */
+    public function restoreStockForOrder(Order $order): bool
+    {
+        return DB::transaction(function () use ($order) {
+            // Prevent duplicate restoration by checking if a cancellation/restock movement already exists for this order
+            $alreadyRestored = InventoryMovement::where('order_id', $order->id)
+                ->whereIn('movement_type', [
+                    InventoryMovementType::Cancellation->value,
+                    InventoryMovementType::Restock->value,
+                ])
+                ->exists();
+
+            if ($alreadyRestored) {
+                return false;
+            }
+
+            foreach ($order->items as $item) {
+                $variant = $this->inventoryRepository->findVariantWithLock($item->variant_id);
+                if (!$variant) {
+                    continue;
+                }
+
+                $previousStock = $variant->stock_quantity;
+
+                if ($variant->track_inventory) {
+                    $variant->increment('stock_quantity', $item->quantity);
+                    $variant->increment('stock', $item->quantity); // legacy sync
+                    if ($variant->product) {
+                        $variant->product->increment('stock', $item->quantity);
+                    }
+                }
+
+                // Determine movement type based on status or payment status
+                $movementType = ($order->status === OrderStatus::Refunded || $order->payment_status === PaymentStatus::Refunded)
+                    ? InventoryMovementType::Restock
+                    : InventoryMovementType::Cancellation;
+
+                $this->inventoryRepository->createMovement([
+                    'product_variant_id' => $variant->id,
+                    'previous_stock'     => $previousStock,
+                    'new_stock'          => $variant->fresh()->stock_quantity,
+                    'quantity_changed'   => $item->quantity,
+                    'movement_type'      => $movementType->value,
+                    'reason'             => "Stock restored for order #{$order->order_number} due to status transition",
+                    'order_id'           => $order->id,
+                ]);
+            }
+
+            return true;
+        });
     }
 }

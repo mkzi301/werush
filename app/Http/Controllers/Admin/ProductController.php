@@ -215,15 +215,36 @@ class ProductController extends Controller
         return redirect()->back()->with('success', "Stock updated for '{$product->name}'.");
     }
 
-    /**
-     * Admin Preview mode for Draft or Hidden products.
-     */
     public function preview(Product $product): View
     {
         Gate::authorize('preview', $product);
 
         $product->load(['variants', 'images', 'category', 'brand', 'approvedReviews.user']);
 
-        return view('shop.show', compact('product'));
+        $relatedProducts = $this->productService->getRelatedProducts($product, 4);
+
+        $sameBrandProducts = Product::active()
+            ->where('brand_id', $product->brand_id)
+            ->where('id', '!=', $product->id)
+            ->with(['brand', 'category', 'images'])
+            ->limit(4)
+            ->get();
+
+        $sameCategoryProducts = Product::active()
+            ->where('category_id', $product->category_id)
+            ->where('id', '!=', $product->id)
+            ->with(['brand', 'category', 'images'])
+            ->limit(4)
+            ->get();
+
+        $recentlyViewed = new \Illuminate\Database\Eloquent\Collection();
+
+        return view('shop.show', compact(
+            'product',
+            'relatedProducts',
+            'sameBrandProducts',
+            'sameCategoryProducts',
+            'recentlyViewed'
+        ));
     }
 }

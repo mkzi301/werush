@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
+    {{-- Favicon --}}
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" type="image/png" href="{{ asset('images/werush-favicon.png') }}">
+
     <title>@yield('title', 'Admin') — WeRush</title>
 
     {{-- Fonts --}}
@@ -13,23 +17,29 @@
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
     @stack('head')
 </head>
 <body class="min-h-screen" style="background-color: var(--color-obsidian-950);">
 
-<div class="flex min-h-screen">
+<div class="flex min-h-screen" x-data="{ sidebarOpen: false }">
 
     {{-- ================================================================
-         Sidebar
+         Sidebar (Collapsible Drawer)
     ================================================================ --}}
-    <aside class="fixed top-0 left-0 h-full w-64 flex flex-col z-40"
-           style="background-color: var(--color-obsidian-900); border-right: 1px solid rgba(212,160,23,0.12);">
+    <aside class="-translate-x-full fixed top-0 left-0 h-full w-64 flex flex-col z-50 transition-transform duration-300 shadow-2xl"
+           :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+           :style="sidebarOpen ? 'transform: translateX(0) !important; background-color: var(--color-obsidian-900); border-right: 1px solid rgba(212,160,23,0.15);' : 'transform: translateX(-100%) !important; background-color: var(--color-obsidian-900); border-right: 1px solid rgba(212,160,23,0.15);'"
+           x-cloak>
 
         {{-- Logo --}}
-        <div class="flex flex-col items-center justify-center h-20 px-6"
+        <div class="flex items-center justify-center gap-2 md:gap-3.5 h-20 px-6"
              style="border-bottom: 1px solid rgba(212,160,23,0.12);">
-            <span class="font-display text-xl font-light tracking-[0.25em] text-gold-gradient uppercase">WeRush</span>
-            <span class="text-[0.45rem] tracking-[0.4em] uppercase font-medium mt-0.5" style="color: var(--color-gold-700);">Admin Panel</span>
+            <img src="{{ asset('images/werush-logo.png') }}" alt="WeRush Logo" style="height: 32px !important; max-height: 32px !important; width: auto !important;" class="object-contain shrink-0" />
+            <div class="flex flex-col leading-none">
+                <span class="font-display text-lg md:text-xl font-light tracking-[0.2em] md:tracking-[0.25em] text-gold-gradient uppercase">WeRush</span>
+                <span class="text-[0.4rem] md:text-[0.45rem] tracking-[0.35em] md:tracking-[0.4em] uppercase font-medium mt-0.5" style="color: var(--color-gold-700);">Admin Panel</span>
+            </div>
         </div>
 
         {{-- Navigation --}}
@@ -122,22 +132,47 @@
         </div>
     </aside>
 
+    <div x-show="sidebarOpen"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         @click="sidebarOpen = false"
+         class="fixed inset-0 bg-black/60 z-40"
+         x-cloak></div>
+
     {{-- ================================================================
          Main Area
     ================================================================ --}}
-    <div class="flex-1 ml-64 flex flex-col min-h-screen">
+    <div class="flex-1 flex flex-col min-h-screen min-w-0 w-full">
 
         {{-- Top Bar --}}
-        <header class="h-16 flex items-center justify-between px-8"
-                style="border-bottom: 1px solid rgba(212,160,23,0.1); background-color: var(--color-obsidian-900);">
-            <div>
+        <header class="h-16 grid grid-cols-3 items-center px-4 sm:px-8 sticky top-0 z-30 backdrop-blur-md"
+                style="border-bottom: 1px solid rgba(212,160,23,0.1); background-color: rgba(18, 18, 18, 0.92);">
+            {{-- Left Heading --}}
+            <div class="flex items-center justify-start min-w-0">
                 @hasSection('heading')
-                    <h1 class="font-display text-xl font-light tracking-wide" style="color: var(--color-gold-300);">
+                    <h1 class="font-display text-base sm:text-xl font-light tracking-wide truncate" style="color: var(--color-gold-300);">
                         @yield('heading')
                     </h1>
                 @endif
             </div>
-            <div class="flex items-center gap-4">
+
+            {{-- Center Menu Toggle Button --}}
+            <div class="flex items-center justify-center">
+                <button @click.stop="sidebarOpen = !sidebarOpen"
+                        class="btn-ghost !py-1.5 !px-4 flex items-center gap-2 text-xs tracking-[0.2em] uppercase font-semibold text-[var(--color-gold-400)] hover:text-[var(--color-gold-300)] border border-[rgba(212,160,23,0.25)] hover:border-[var(--color-gold-400)] transition-all cursor-pointer shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                    </svg>
+                    <span>Menu</span>
+                </button>
+            </div>
+
+            {{-- Right Link --}}
+            <div class="flex items-center justify-end">
                 <a href="{{ route('home') }}"
                    target="_blank"
                    class="text-[0.65rem] tracking-[0.15em] uppercase text-[var(--color-obsidian-400)] hover:text-[var(--color-gold-400)] transition-colors">
@@ -148,7 +183,7 @@
 
         {{-- Flash Messages --}}
         @if (session('success') || session('error'))
-            <div class="px-8 pt-4">
+            <div class="px-4 sm:px-8 pt-4">
                 @if (session('success'))
                     <div class="card-luxury px-5 py-3 border-l-2 border-[var(--color-gold-500)] mb-3">
                         <p class="text-xs tracking-wider text-[var(--color-gold-400)]">{{ session('success') }}</p>
@@ -163,12 +198,12 @@
         @endif
 
         {{-- Page Content --}}
-        <main class="flex-1 p-8">
+        <main class="flex-1 p-4 sm:p-6 md:p-8 min-w-0">
             @yield('content')
         </main>
 
         {{-- Footer --}}
-        <footer class="px-8 py-4" style="border-top: 1px solid rgba(212,160,23,0.08);">
+        <footer class="px-4 sm:px-8 py-4" style="border-top: 1px solid rgba(212,160,23,0.08);">
             <p class="text-[0.6rem] tracking-widest uppercase" style="color: var(--color-obsidian-600);">
                 WeRush Admin &mdash; &copy; {{ date('Y') }}
             </p>

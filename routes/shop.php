@@ -21,6 +21,15 @@ Route::get('/', [\App\Http\Controllers\Shop\HomeController::class, 'index'])->na
 Route::get('/shop', [\App\Http\Controllers\Shop\ShopController::class, 'index'])
     ->name('shop.products.index');
 
+Route::get('/search/autocomplete', [\App\Http\Controllers\Shop\ShopController::class, 'autocomplete'])
+    ->name('shop.search.autocomplete');
+
+Route::get('/sitemap.xml', [\App\Http\Controllers\Shop\ShopController::class, 'sitemap'])
+    ->name('shop.sitemap');
+
+Route::get('/robots.txt', [\App\Http\Controllers\Shop\ShopController::class, 'robots'])
+    ->name('shop.robots');
+
 Route::get('/product/{slug}', [\App\Http\Controllers\Shop\ProductController::class, 'show'])
     ->name('shop.products.show');
 
@@ -73,6 +82,26 @@ Route::middleware(['auth', 'verified', 'customer', 'user.active'])->group(functi
         ->name('shop.orders.index');
     Route::get('/orders/{id}', [\App\Http\Controllers\Shop\OrderController::class, 'show'])
         ->name('shop.orders.show');
+    Route::get('/orders/{id}/invoice', [\App\Http\Controllers\Shop\OrderController::class, 'invoice'])
+        ->name('shop.orders.invoice');
+    Route::post('/orders/{id}/cancel', [\App\Http\Controllers\Shop\OrderController::class, 'cancel'])
+        ->name('shop.orders.cancel');
+    Route::post('/orders/{id}/buy-again', [\App\Http\Controllers\Shop\OrderController::class, 'buyAgain'])
+        ->name('shop.orders.buy_again');
+
+    // Online Payments (Shopify-like mock)
+    Route::get('/payments/{order_id}/checkout', [\App\Http\Controllers\Shop\PaymentController::class, 'pay'])
+        ->name('shop.payments.pay');
+    Route::post('/payments/{payment_id}/mock/success', [\App\Http\Controllers\Shop\PaymentController::class, 'mockSuccess'])
+        ->name('shop.payments.mock.success');
+    Route::post('/payments/{payment_id}/mock/fail', [\App\Http\Controllers\Shop\PaymentController::class, 'mockFail'])
+        ->name('shop.payments.mock.fail');
+    Route::post('/payments/{payment_id}/mock/cancel', [\App\Http\Controllers\Shop\PaymentController::class, 'mockCancel'])
+        ->name('shop.payments.mock.cancel');
+    Route::post('/payments/{payment_id}/retry', [\App\Http\Controllers\Shop\PaymentController::class, 'retry'])
+        ->name('shop.payments.retry');
+    Route::get('/payments/history', [\App\Http\Controllers\Shop\PaymentController::class, 'history'])
+        ->name('shop.payments.history');
 
     // Profile Fallbacks
     Route::get('/profile', fn () => redirect()->route('dashboard'))

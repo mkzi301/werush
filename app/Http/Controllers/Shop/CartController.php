@@ -57,7 +57,7 @@ class CartController extends Controller
         // Guest session-backed cart mapping
         $sessionCart = session()->get('cart', []);
         $mappedItems = collect();
-        $subtotal = 0.00;
+        $guestItems = [];
 
         if (! empty($sessionCart)) {
             $variants = ProductVariant::with(['product.brand', 'product.images'])
@@ -68,7 +68,6 @@ class CartController extends Controller
                 $qty = (int) $sessionCart[$variant->id];
                 $price = $variant->price ?? $variant->product->sale_price ?? $variant->product->base_price;
                 $itemSubtotal = ((float) $price) * $qty;
-                $subtotal += $itemSubtotal;
 
                 $image = $variant->product->primary_image?->thumbnail_url ?? asset('placeholder.png');
 
@@ -85,23 +84,19 @@ class CartController extends Controller
                     'stock'        => $variant->stock,
                     'subtotal'     => round($itemSubtotal, 2),
                 ]);
+
+                $guestItems[] = [
+                    'variant'  => $variant,
+                    'quantity' => $qty,
+                ];
             }
         }
 
-        $discount = 0.00;
-        $tax = round(($subtotal - $discount) * 0.18, 2);
-        $shipping = ($subtotal > 0 && $subtotal < 5000) ? 250.00 : 0.00;
-        $grandTotal = $subtotal + $tax + $shipping;
+        $totals = app(\App\Domains\Shop\Services\PricingService::class)->calculateTotals($guestItems);
 
         return response()->json([
             'items'  => $mappedItems,
-            'totals' => [
-                'subtotal'    => $subtotal,
-                'discount'    => $discount,
-                'tax'         => $tax,
-                'shipping'    => $shipping,
-                'grand_total' => $grandTotal,
-            ],
+            'totals' => $totals,
             'count'  => $mappedItems->sum('quantity'),
         ]);
     }

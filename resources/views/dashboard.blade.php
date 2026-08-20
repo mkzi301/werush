@@ -31,88 +31,88 @@
         {{-- ============================================================
              Main Grid Layout
         ============================================================ --}}
-        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
 
             {{-- Sidebar Navigation --}}
-            <aside class="space-y-1">
+            <aside class="flex flex-row overflow-x-auto md:flex-col md:overflow-x-visible md:space-y-1 pb-4 md:pb-0 gap-2 scrollbar-none border-b border-[rgba(212,160,23,0.1)] md:border-none mb-6 md:mb-0 md:col-span-4 lg:col-span-3 shrink-0">
                 <button @click="activeTab = 'overview'"
-                        :class="activeTab === 'overview' ? 'text-[var(--color-gold-400)] bg-[rgba(212,160,23,0.08)] border-l-2 border-[var(--color-gold-500)]' : 'text-[var(--color-obsidian-300)] hover:bg-[rgba(212,160,23,0.03)]'"
-                        class="w-full text-left px-4 py-3 text-xs tracking-[0.2em] uppercase font-semibold transition-all duration-300 cursor-pointer">
+                        :class="activeTab === 'overview' ? 'text-[var(--color-gold-400)] bg-[rgba(212,160,23,0.08)] border-b-2 md:border-b-0 md:border-l-2 border-[var(--color-gold-500)] font-semibold' : 'text-[var(--color-obsidian-300)] hover:bg-[rgba(212,160,23,0.03)]'"
+                        class="whitespace-nowrap flex-shrink-0 md:w-full md:text-left px-4 py-3 text-xs tracking-[0.2em] uppercase font-medium transition-all duration-300 cursor-pointer">
                     Overview
                 </button>
                 <button @click="activeTab = 'orders'"
-                        :class="activeTab === 'orders' ? 'text-[var(--color-gold-400)] bg-[rgba(212,160,23,0.08)] border-l-2 border-[var(--color-gold-500)]' : 'text-[var(--color-obsidian-300)] hover:bg-[rgba(212,160,23,0.03)]'"
-                        class="w-full text-left px-4 py-3 text-xs tracking-[0.2em] uppercase font-semibold transition-all duration-300 cursor-pointer">
+                        :class="activeTab === 'orders' ? 'text-[var(--color-gold-400)] bg-[rgba(212,160,23,0.08)] border-b-2 md:border-b-0 md:border-l-2 border-[var(--color-gold-500)] font-semibold' : 'text-[var(--color-obsidian-300)] hover:bg-[rgba(212,160,23,0.03)]'"
+                        class="whitespace-nowrap flex-shrink-0 md:w-full md:text-left px-4 py-3 text-xs tracking-[0.2em] uppercase font-medium transition-all duration-300 cursor-pointer">
                     My Orders ({{ $orders->count() }})
                 </button>
                 <button @click="activeTab = 'wishlist'"
-                        :class="activeTab === 'wishlist' ? 'text-[var(--color-gold-400)] bg-[rgba(212,160,23,0.08)] border-l-2 border-[var(--color-gold-500)]' : 'text-[var(--color-obsidian-300)] hover:bg-[rgba(212,160,23,0.03)]'"
-                        class="w-full text-left px-4 py-3 text-xs tracking-[0.2em] uppercase font-semibold transition-all duration-300 cursor-pointer">
+                        :class="activeTab === 'wishlist' ? 'text-[var(--color-gold-400)] bg-[rgba(212,160,23,0.08)] border-b-2 md:border-b-0 md:border-l-2 border-[var(--color-gold-500)] font-semibold' : 'text-[var(--color-obsidian-300)] hover:bg-[rgba(212,160,23,0.03)]'"
+                        class="whitespace-nowrap flex-shrink-0 md:w-full md:text-left px-4 py-3 text-xs tracking-[0.2em] uppercase font-medium transition-all duration-300 cursor-pointer">
                     Wishlist ({{ $wishlistItems->count() }})
                 </button>
                 <button @click="activeTab = 'cart'"
-                        :class="activeTab === 'cart' ? 'text-[var(--color-gold-400)] bg-[rgba(212,160,23,0.08)] border-l-2 border-[var(--color-gold-500)]' : 'text-[var(--color-obsidian-300)] hover:bg-[rgba(212,160,23,0.03)]'"
-                        class="w-full text-left px-4 py-3 text-xs tracking-[0.2em] uppercase font-semibold transition-all duration-300 cursor-pointer">
+                        :class="activeTab === 'cart' ? 'text-[var(--color-gold-400)] bg-[rgba(212,160,23,0.08)] border-b-2 md:border-b-0 md:border-l-2 border-[var(--color-gold-500)] font-semibold' : 'text-[var(--color-obsidian-300)] hover:bg-[rgba(212,160,23,0.03)]'"
+                        class="whitespace-nowrap flex-shrink-0 md:w-full md:text-left px-4 py-3 text-xs tracking-[0.2em] uppercase font-medium transition-all duration-300 cursor-pointer">
                     Cart Items ({{ $cartItems->sum('quantity') }})
                 </button>
                 <button @click="activeTab = 'profile'"
-                        :class="activeTab === 'profile' ? 'text-[var(--color-gold-400)] bg-[rgba(212,160,23,0.08)] border-l-2 border-[var(--color-gold-500)]' : 'text-[var(--color-obsidian-300)] hover:bg-[rgba(212,160,23,0.03)]'"
-                        class="w-full text-left px-4 py-3 text-xs tracking-[0.2em] uppercase font-semibold transition-all duration-300 cursor-pointer">
+                        :class="activeTab === 'profile' ? 'text-[var(--color-gold-400)] bg-[rgba(212,160,23,0.08)] border-b-2 md:border-b-0 md:border-l-2 border-[var(--color-gold-500)] font-semibold' : 'text-[var(--color-obsidian-300)] hover:bg-[rgba(212,160,23,0.03)]'"
+                        class="whitespace-nowrap flex-shrink-0 md:w-full md:text-left px-4 py-3 text-xs tracking-[0.2em] uppercase font-medium transition-all duration-300 cursor-pointer">
                     Profile Management
                 </button>
                 <button @click="activeTab = 'addresses'"
-                        :class="activeTab === 'addresses' ? 'text-[var(--color-gold-400)] bg-[rgba(212,160,23,0.08)] border-l-2 border-[var(--color-gold-500)]' : 'text-[var(--color-obsidian-300)] hover:bg-[rgba(212,160,23,0.03)]'"
-                        class="w-full text-left px-4 py-3 text-xs tracking-[0.2em] uppercase font-semibold transition-all duration-300 cursor-pointer">
+                        :class="activeTab === 'addresses' ? 'text-[var(--color-gold-400)] bg-[rgba(212,160,23,0.08)] border-b-2 md:border-b-0 md:border-l-2 border-[var(--color-gold-500)] font-semibold' : 'text-[var(--color-obsidian-300)] hover:bg-[rgba(212,160,23,0.03)]'"
+                        class="whitespace-nowrap flex-shrink-0 md:w-full md:text-left px-4 py-3 text-xs tracking-[0.2em] uppercase font-medium transition-all duration-300 cursor-pointer">
                     Addresses ({{ $addresses->count() }})
                 </button>
             </aside>
 
             {{-- Main Content Area --}}
-            <main class="lg:col-span-3">
+            <main class="md:col-span-8 lg:col-span-9 min-w-0 w-full">
 
                 {{-- Overview Tab --}}
                 <div x-show="activeTab === 'overview'" class="space-y-8 animate-fade-in-up">
                     
                     {{-- Stats Summary --}}
                     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        <div class="card-luxury p-5 text-center cursor-pointer" @click="activeTab = 'orders'">
-                            <span class="text-[0.55rem] tracking-[0.15em] text-[var(--color-gold-600)] font-bold uppercase block mb-1">Orders Placed</span>
-                            <span class="font-display text-2xl font-light text-[var(--color-gold-300)]">{{ $orders->count() }}</span>
+                        <div class="card-luxury p-5 text-center cursor-pointer min-w-0 transition-all duration-300 hover:border-[var(--color-gold-500)]/30" @click="activeTab = 'orders'">
+                            <span class="text-[0.55rem] sm:text-[0.6rem] tracking-[0.15em] text-[var(--color-gold-600)] font-bold uppercase block mb-1 truncate">Orders Placed</span>
+                            <span class="font-display text-2xl md:text-3xl font-light text-[var(--color-gold-300)]">{{ $orders->count() }}</span>
                         </div>
-                        <div class="card-luxury p-5 text-center cursor-pointer" @click="activeTab = 'wishlist'">
-                            <span class="text-[0.55rem] tracking-[0.15em] text-[var(--color-gold-600)] font-bold uppercase block mb-1">Wishlist Saves</span>
-                            <span class="font-display text-2xl font-light text-[var(--color-gold-300)]">{{ $wishlistItems->count() }}</span>
+                        <div class="card-luxury p-5 text-center cursor-pointer min-w-0 transition-all duration-300 hover:border-[var(--color-gold-500)]/30" @click="activeTab = 'wishlist'">
+                            <span class="text-[0.55rem] sm:text-[0.6rem] tracking-[0.15em] text-[var(--color-gold-600)] font-bold uppercase block mb-1 truncate">Wishlist Saves</span>
+                            <span class="font-display text-2xl md:text-3xl font-light text-[var(--color-gold-300)]">{{ $wishlistItems->count() }}</span>
                         </div>
-                        <div class="card-luxury p-5 text-center cursor-pointer" @click="activeTab = 'cart'">
-                            <span class="text-[0.55rem] tracking-[0.15em] text-[var(--color-gold-600)] font-bold uppercase block mb-1">Bag Quantities</span>
-                            <span class="font-display text-2xl font-light text-[var(--color-gold-300)]">{{ $cartItems->sum('quantity') }}</span>
+                        <div class="card-luxury p-5 text-center cursor-pointer min-w-0 transition-all duration-300 hover:border-[var(--color-gold-500)]/30" @click="activeTab = 'cart'">
+                            <span class="text-[0.55rem] sm:text-[0.6rem] tracking-[0.15em] text-[var(--color-gold-600)] font-bold uppercase block mb-1 truncate">Bag Quantities</span>
+                            <span class="font-display text-2xl md:text-3xl font-light text-[var(--color-gold-300)]">{{ $cartItems->sum('quantity') }}</span>
                         </div>
-                        <div class="card-luxury p-5 text-center cursor-pointer" @click="activeTab = 'addresses'">
-                            <span class="text-[0.55rem] tracking-[0.15em] text-[var(--color-gold-600)] font-bold uppercase block mb-1">Saved Addresses</span>
-                            <span class="font-display text-2xl font-light text-[var(--color-gold-300)]">{{ $addresses->count() }}</span>
+                        <div class="card-luxury p-5 text-center cursor-pointer min-w-0 transition-all duration-300 hover:border-[var(--color-gold-500)]/30" @click="activeTab = 'addresses'">
+                            <span class="text-[0.55rem] sm:text-[0.6rem] tracking-[0.15em] text-[var(--color-gold-600)] font-bold uppercase block mb-1 truncate">Saved Addresses</span>
+                            <span class="font-display text-2xl md:text-3xl font-light text-[var(--color-gold-300)]">{{ $addresses->count() }}</span>
                         </div>
                     </div>
 
-                    <div class="card-luxury p-8 relative overflow-hidden">
-                        <h3 class="font-display text-xl tracking-wider text-[var(--color-gold-400)] uppercase mb-4">
+                    <div class="card-luxury p-5 sm:p-8 relative overflow-hidden min-w-0">
+                        <h3 class="font-display text-xl tracking-wider text-[var(--color-gold-400)] uppercase mb-6 pb-3 border-b border-[rgba(212,160,23,0.1)]">
                             Account Information
                         </h3>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-light">
-                            <div>
+                            <div class="min-w-0">
                                 <p class="text-[0.6rem] tracking-[0.15em] uppercase text-[var(--color-gold-600)] font-semibold mb-1">Name</p>
-                                <p class="text-[var(--color-obsidian-200)]">{{ auth()->user()->name }}</p>
+                                <p class="text-[var(--color-obsidian-200)] text-sm font-normal truncate">{{ auth()->user()->name }}</p>
                             </div>
-                            <div>
+                            <div class="min-w-0">
                                 <p class="text-[0.6rem] tracking-[0.15em] uppercase text-[var(--color-gold-600)] font-semibold mb-1">Email</p>
-                                <p class="text-[var(--color-obsidian-200)]">{{ auth()->user()->email }}</p>
+                                <p class="text-[var(--color-obsidian-200)] text-sm font-normal break-all sm:break-words">{{ auth()->user()->email }}</p>
                             </div>
-                            <div>
+                            <div class="min-w-0">
                                 <p class="text-[0.6rem] tracking-[0.15em] uppercase text-[var(--color-gold-600)] font-semibold mb-1">Phone</p>
-                                <p class="text-[var(--color-obsidian-200)]">{{ auth()->user()->phone ?? 'Not provided' }}</p>
+                                <p class="text-[var(--color-obsidian-200)] text-sm font-normal">{{ auth()->user()->phone ?? 'Not provided' }}</p>
                             </div>
-                            <div>
+                            <div class="min-w-0">
                                 <p class="text-[0.6rem] tracking-[0.15em] uppercase text-[var(--color-gold-600)] font-semibold mb-1">Membership</p>
-                                <p class="text-[var(--color-gold-500)] uppercase font-semibold tracking-wider">Active Client</p>
+                                <p class="text-[var(--color-gold-500)] text-sm uppercase font-semibold tracking-wider">Active Client</p>
                             </div>
                         </div>
                     </div>
@@ -120,7 +120,7 @@
 
                 {{-- Orders Tab --}}
                 <div x-show="activeTab === 'orders'" class="space-y-6 animate-fade-in-up" x-cloak>
-                    <div class="card-luxury p-8">
+                    <div class="card-luxury p-5 sm:p-8">
                         <h3 class="font-display text-xl tracking-wider text-[var(--color-gold-400)] uppercase mb-6">
                             My Purchase Orders
                         </h3>
@@ -171,7 +171,7 @@
 
                 {{-- Wishlist Tab --}}
                 <div x-show="activeTab === 'wishlist'" class="space-y-6 animate-fade-in-up" x-cloak>
-                    <div class="card-luxury p-8">
+                    <div class="card-luxury p-5 sm:p-8">
                         <h3 class="font-display text-xl tracking-wider text-[var(--color-gold-400)] uppercase mb-6">
                             My Saved Fragrances
                         </h3>
@@ -226,7 +226,7 @@
 
                 {{-- Cart Tab --}}
                 <div x-show="activeTab === 'cart'" class="space-y-6 animate-fade-in-up" x-cloak>
-                    <div class="card-luxury p-8">
+                    <div class="card-luxury p-5 sm:p-8">
                         <h3 class="font-display text-xl tracking-wider text-[var(--color-gold-400)] uppercase mb-6">
                             My Active Shopping Bag
                         </h3>
@@ -279,7 +279,7 @@
                 <div x-show="activeTab === 'profile'" class="space-y-8 animate-fade-in-up" x-cloak>
                     
                     {{-- Profile Details Update Form --}}
-                    <div class="card-luxury p-8">
+                    <div class="card-luxury p-5 sm:p-8">
                         <h3 class="font-display text-xl tracking-wider text-[var(--color-gold-400)] uppercase mb-6">
                             Profile Details
                         </h3>
@@ -320,7 +320,7 @@
                     </div>
 
                     {{-- Password Update Form --}}
-                    <div class="card-luxury p-8">
+                    <div class="card-luxury p-5 sm:p-8">
                         <h3 class="font-display text-xl tracking-wider text-[var(--color-gold-400)] uppercase mb-6">
                             Security Settings
                         </h3>
@@ -374,7 +374,7 @@
                     </div>
 
                     {{-- Logout Other Devices --}}
-                    <div class="card-luxury p-8">
+                    <div class="card-luxury p-5 sm:p-8">
                         <h3 class="font-display text-xl tracking-wider text-[var(--color-gold-400)] uppercase mb-4">
                             Logout Other Devices
                         </h3>
@@ -405,7 +405,7 @@
                     </div>
 
                     {{-- Delete Account --}}
-                    <div class="card-luxury p-8 border-l-2 border-red-500/30">
+                    <div class="card-luxury p-5 sm:p-8 border-l-2 border-red-500/30">
                         <h3 class="font-display text-xl tracking-wider text-red-400 uppercase mb-4">
                             Delete Account
                         </h3>
@@ -439,7 +439,7 @@
 
                 {{-- Addresses Tab --}}
                 <div x-show="activeTab === 'addresses'" class="space-y-6 animate-fade-in-up" x-cloak>
-                    <div class="card-luxury p-8">
+                    <div class="card-luxury p-5 sm:p-8">
                         <h3 class="font-display text-xl tracking-wider text-[var(--color-gold-400)] uppercase mb-6">
                             My Delivery Addresses
                         </h3>

@@ -81,31 +81,6 @@ class CartService
     public function calculateTotals(int $userId): array
     {
         $items = $this->getItems($userId);
-        $subtotal = 0.00;
-
-        foreach ($items as $item) {
-            $variantPrice = $item->variant->price ?? $item->variant->product->sale_price ?? $item->variant->product->base_price;
-            $subtotal += ((float) $variantPrice) * $item->quantity;
-        }
-
-        $discount = 0.00; // Phase 1 default discount is 0
-        $taxRate = 0.18; // 18% standard GST for luxury goods
-        $tax = round(($subtotal - $discount) * $taxRate, 2);
-
-        // Standard shipping is 250, free for subtotals >= 5000
-        $shipping = 0.00;
-        if ($subtotal > 0 && $subtotal < 5000) {
-            $shipping = 250.00;
-        }
-
-        $grandTotal = $subtotal - $discount + $tax + $shipping;
-
-        return [
-            'subtotal'    => round($subtotal, 2),
-            'discount'    => round($discount, 2),
-            'tax'         => round($tax, 2),
-            'shipping'    => round($shipping, 2),
-            'grand_total' => round($grandTotal, 2),
-        ];
+        return app(PricingService::class)->calculateTotals($items);
     }
 }

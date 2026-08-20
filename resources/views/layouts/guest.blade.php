@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
+    {{-- Favicon --}}
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" type="image/png" href="{{ asset('images/werush-favicon.png') }}">
+
     <title>{{ $title ?? 'Welcome' }} — WeRush</title>
 
     {{-- Fonts --}}
@@ -44,9 +48,12 @@
 
             {{-- Brand Content --}}
             <div class="relative z-10 text-center px-12">
+                <div class="flex justify-center mb-6">
+                    <img src="{{ asset('images/werush-logo.png') }}" alt="WeRush Logo" style="height: 80px !important; max-height: 80px !important; width: auto !important;" class="object-contain shrink-0" />
+                </div>
                 <div class="divider-gold mb-8"></div>
 
-                <h1 class="font-display text-5xl font-light tracking-[0.35em] uppercase text-gold-gradient mb-4">
+                <h1 class="font-display text-4xl font-light tracking-[0.3em] uppercase text-gold-gradient mb-4">
                     WeRush
                 </h1>
 
@@ -67,14 +74,14 @@
         {{-- Right Panel — Form --}}
         <div class="w-full lg:w-1/2 flex items-center justify-center p-8 relative">
 
-            {{-- Mobile Logo --}}
-            <div class="absolute top-8 left-0 right-0 flex flex-col items-center lg:hidden">
-                <span class="font-display text-2xl font-light tracking-[0.3em] text-gold-gradient uppercase">WeRush</span>
-                <span class="text-[0.5rem] tracking-[0.45em] uppercase font-medium mt-0.5" style="color: var(--color-gold-600);">Luxury Fragrance House</span>
-            </div>
-
             {{-- Form Container --}}
-            <div class="w-full max-w-md pt-16 lg:pt-0">
+            <div class="w-full max-w-md">
+                {{-- Mobile Logo --}}
+                <div class="flex flex-col items-center lg:hidden mb-8">
+                    <img src="{{ asset('images/werush-logo.png') }}" alt="WeRush Logo" style="height: 48px !important; max-height: 48px !important; width: auto !important;" class="object-contain shrink-0 mb-3" />
+                    <span class="font-display text-xl font-light tracking-[0.25em] text-gold-gradient uppercase">WeRush</span>
+                    <span class="text-[0.5rem] tracking-[0.45em] uppercase font-medium mt-0.5" style="color: var(--color-gold-600);">Luxury Fragrance House</span>
+                </div>
                 {{ $slot }}
             </div>
         </div>

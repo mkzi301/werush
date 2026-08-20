@@ -16,6 +16,20 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->register(RepositoryServiceProvider::class);
+
+        // Dynamic Payment Gateway Binding
+        $this->app->singleton(\App\Domains\Payments\Gateways\PaymentGatewayInterface::class, function ($app) {
+            $driver = config('payment.default', 'mock');
+            $gatewayClass = config("payment.gateways.{$driver}.class");
+            return $app->make($gatewayClass);
+        });
+
+        // Dynamic Webhook Verifier Binding
+        $this->app->singleton(\App\Domains\Payments\Verifiers\WebhookVerifierInterface::class, function ($app) {
+            $driver = config('payment.default', 'mock');
+            $verifierClass = config("payment.gateways.{$driver}.verifier");
+            return $app->make($verifierClass);
+        });
     }
 
     /**

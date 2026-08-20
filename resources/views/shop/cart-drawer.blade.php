@@ -109,7 +109,7 @@
                             <span class="text-[var(--color-obsidian-100)]" x-text="'₹' + totals.subtotal.toLocaleString()"></span>
                         </div>
                         <div class="flex justify-between">
-                            <span>Luxury Tax (18% GST)</span>
+                            <span>GST / Tax</span>
                             <span class="text-[var(--color-obsidian-100)]" x-text="'₹' + totals.tax.toLocaleString()"></span>
                         </div>
                         <div class="flex justify-between">
