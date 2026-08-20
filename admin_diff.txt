@@ -1,0 +1,77 @@
+diff --git a/resources/views/layouts/admin.blade.php b/resources/views/layouts/admin.blade.php
+index 1632f4b..f65344a 100644
+--- a/resources/views/layouts/admin.blade.php
++++ b/resources/views/layouts/admin.blade.php
+@@ -5,6 +5,10 @@
+     <meta name="viewport" content="width=device-width, initial-scale=1">
+     <meta name="csrf-token" content="{{ csrf_token() }}">
+ 
++    {{-- Favicon --}}
++    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
++    <link rel="icon" type="image/png" href="{{ asset('images/werush-favicon.png') }}">
++
+     <title>@yield('title', 'Admin') — WeRush</title>
+ 
+     {{-- Fonts --}}
+@@ -17,19 +21,23 @@
+ </head>
+ <body class="min-h-screen" style="background-color: var(--color-obsidian-950);">
+ 
+-<div class="flex min-h-screen">
++<div class="flex min-h-screen" x-data="{ sidebarOpen: false }">
+ 
+     {{-- ================================================================
+          Sidebar
+     ================================================================ --}}
+-    <aside class="fixed top-0 left-0 h-full w-64 flex flex-col z-40"
++    <aside class="fixed top-0 left-0 h-full w-64 flex flex-col z-50 transition-transform duration-300 md:translate-x-0"
++           :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+            style="background-color: var(--color-obsidian-900); border-right: 1px solid rgba(212,160,23,0.12);">
+ 
+         {{-- Logo --}}
+-        <div class="flex flex-col items-center justify-center h-20 px-6"
++        <div class="flex items-center justify-center gap-3 h-20 px-6"
+              style="border-bottom: 1px solid rgba(212,160,23,0.12);">
+-            <span class="font-display text-xl font-light tracking-[0.25em] text-gold-gradient uppercase">WeRush</span>
+-            <span class="text-[0.45rem] tracking-[0.4em] uppercase font-medium mt-0.5" style="color: var(--color-gold-700);">Admin Panel</span>
++            <img src="{{ asset('images/werush-logo.png') }}" alt="WeRush Logo" class="h-10 w-auto object-contain" />
++            <div class="flex flex-col leading-none">
++                <span class="font-display text-lg font-light tracking-[0.2em] text-gold-gradient uppercase">WeRush</span>
++                <span class="text-[0.45rem] tracking-[0.35em] uppercase font-medium mt-0.5" style="color: var(--color-gold-700);">Admin Panel</span>
++            </div>
+         </div>
+ 
+         {{-- Navigation --}}
+@@ -122,17 +130,29 @@ class="w-full flex items-center gap-3 px-3 py-2.5 rounded-[2px] text-xs tracking
+         </div>
+     </aside>
+ 
++    <div x-show="sidebarOpen"
++         @click="sidebarOpen = false"
++         class="fixed inset-0 bg-black/60 z-40 md:hidden"
++         x-cloak></div>
++
+     {{-- ================================================================
+          Main Area
+     ================================================================ --}}
+-    <div class="flex-1 ml-64 flex flex-col min-h-screen">
++    <div class="flex-1 md:ml-64 flex flex-col min-h-screen">
+ 
+         {{-- Top Bar --}}
+         <header class="h-16 flex items-center justify-between px-8"
+                 style="border-bottom: 1px solid rgba(212,160,23,0.1); background-color: var(--color-obsidian-900);">
+-            <div>
++            <div class="flex items-center gap-3">
++                <button @click="sidebarOpen = true"
++                        class="md:hidden text-[var(--color-obsidian-300)] hover:text-[var(--color-gold-400)] transition-colors p-1 cursor-pointer"
++                        aria-label="Open Sidebar">
++                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
++                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
++                    </svg>
++                </button>
+                 @hasSection('heading')
+-                    <h1 class="font-display text-xl font-light tracking-wide" style="color: var(--color-gold-300);">
++                    <h1 class="font-display text-lg sm:text-xl font-light tracking-wide" style="color: var(--color-gold-300);">
+                         @yield('heading')
+                     </h1>
+                 @endif
